@@ -3,6 +3,7 @@ layout: layouts/base.njk
 title: Britain's Largest Bhangra School
 description: Leicester Bhangra Classes, Britain's largest Bhangra school. Weekly classes in 8 cities across England, workshops for schools, businesses and care homes, and performances for every occasion.
 ---
+{% from "photo.njk" import photo %}
 <section class="hero">
   <div class="container hero__inner">
     <div class="hero__copy">
@@ -15,7 +16,12 @@ description: Leicester Bhangra Classes, Britain's largest Bhangra school. Weekly
         <a href="/locations/" class="btn btn--ghost-light">View Locations</a>
       </div>
     </div>
-    <div class="hero__media"><div class="ph ph--tall" role="img" aria-label="Photo placeholder">Photo: Students mid-routine, high energy, yellow LBC tees</div></div>
+    <div class="hero__media">
+      <picture>
+        <source type="image/webp" srcset="/img/photos/home-team-800.webp 800w, /img/photos/home-team-1400.webp 1400w" sizes="(max-width: 900px) 100vw, 600px">
+        <img class="photo" src="/img/photos/home-team-800.jpg" width="800" height="600" alt="LBC teachers and students from Leicester, Coventry, Wolverhampton, Nottingham, Kettering and Bedford posing in their black LBC tees" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
   </div>
 </section>
 
@@ -38,7 +44,7 @@ description: Leicester Bhangra Classes, Britain's largest Bhangra school. Weekly
         <p>With over <b>1,000 students attending with us every month</b>, we are proud to be the largest Bhangra school in England, and still grounded in community values.</p>
       </div>
     </div>
-    <div class="ph ph--light ph--tall" role="img" aria-label="Photo placeholder">Photo: Founder Aman Singh teaching a class</div>
+    <div>{{ photo("home-teaching", "An LBC teacher leading a Bhangra class, arms raised, with students dancing behind", "tall", "center 30%") }}</div>
   </div>
 </section>
 

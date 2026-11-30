@@ -5,6 +5,7 @@ permalink: /book-us/
 description: Book Bhangra dancers for weddings, Jaggo celebrations, corporate events, charity events, parties and music video shoots.
 scripts: ["/js/enquiry.js"]
 ---
+{% from "photo.njk" import photo %}
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Book us</span>
@@ -19,17 +20,17 @@ scripts: ["/js/enquiry.js"]
     <div class="section__head"><span class="eyebrow">Events we perform at</span><h2>Choose your occasion</h2></div>
     <div class="grid">
       {% for e in [
-        ["Charity Events", "Make your charity event stand out with an energetic Bhangra performance or interactive dance workshop. We love helping bring communities together, creating an engaging atmosphere and adding a cultural touch to fundraising events, community celebrations and awareness campaigns."],
-        ["Weddings", "Add excitement to your big day with a lively Bhangra performance that gets everyone in the celebratory spirit! From welcoming guests to entertaining your audience and creating a memorable highlight for your reception, we can help bring Punjabi tradition and entertainment to your wedding celebrations."],
-        ["Music Video Shoots", "Bring your creative vision to life with dynamic Bhangra dancers for your next music video or filming project. Whether you're looking for coordinated choreography, energetic background dancers or an authentic Punjabi dance atmosphere, we can work with your production team to complement your music and vision."],
-        ["Corporate Events", "Give your corporate event something different with the colour, rhythm and excitement of Bhangra. Our performances and interactive sessions are ideal for company celebrations, awards evenings, cultural events, staff parties and team-building experiences. We bring people together through an engaging celebration of dance and culture."],
-        ["Jaggo Celebrations", "Celebrate one of the most vibrant Punjabi wedding traditions with an unforgettable Jaggo experience! Bring family and friends together for a night filled with dhol beats, dancing and Punjabi spirit. We can help add energy and excitement to your Jaggo celebrations, making it a night everyone will remember."],
-        ["Parties & Private Celebrations", "Make your party one to remember with a burst of Bhangra energy! Whether it's a birthday, anniversary, engagement or private celebration, our performances can get guests excited and bring everyone together. Want to get your guests involved? We can also add interactive dance elements to make the experience even more fun."]
+        ["Charity Events", "bookus-charity", "LBC teachers presenting a cheque raised for Khalsa Aid", "Make your charity event stand out with an energetic Bhangra performance or interactive dance workshop. We love helping bring communities together, creating an engaging atmosphere and adding a cultural touch to fundraising events, community celebrations and awareness campaigns."],
+        ["Weddings", "bookus-weddings", "Three Bhangra performers in traditional costume and turlas", "Add excitement to your big day with a lively Bhangra performance that gets everyone in the celebratory spirit! From welcoming guests to entertaining your audience and creating a memorable highlight for your reception, we can help bring Punjabi tradition and entertainment to your wedding celebrations."],
+        ["Music Video Shoots", "bookus-music-video", "LBC dancers performing on stage under coloured lights", "Bring your creative vision to life with dynamic Bhangra dancers for your next music video or filming project. Whether you're looking for coordinated choreography, energetic background dancers or an authentic Punjabi dance atmosphere, we can work with your production team to complement your music and vision."],
+        ["Corporate Events", "bookus-corporate", "A group at a corporate Bhangra session with LBC teachers", "Give your corporate event something different with the colour, rhythm and excitement of Bhangra. Our performances and interactive sessions are ideal for company celebrations, awards evenings, cultural events, staff parties and team-building experiences. We bring people together through an engaging celebration of dance and culture."],
+        ["Jaggo Celebrations", "bookus-jaggo", "Dancers with decorated umbrellas and a lit pot at a Jaggo", "Celebrate one of the most vibrant Punjabi wedding traditions with an unforgettable Jaggo experience! Bring family and friends together for a night filled with dhol beats, dancing and Punjabi spirit. We can help add energy and excitement to your Jaggo celebrations, making it a night everyone will remember."],
+        ["Parties & Private Celebrations", "bookus-parties", "LBC performers in costume celebrating at a party", "Make your party one to remember with a burst of Bhangra energy! Whether it's a birthday, anniversary, engagement or private celebration, our performances can get guests excited and bring everyone together. Want to get your guests involved? We can also add interactive dance elements to make the experience even more fun."]
       ] %}
       <article class="card">
-        <div class="ph ph--light ph--card">Photo: {{ e[0] }}</div>
+        {{ photo(e[1], e[2], "card", "center 25%" if e[1] == "bookus-weddings" else "center") }}
         <h3>{{ e[0] }}</h3>
-        <p>{{ e[1] }}</p>
+        <p>{{ e[3] }}</p>
         <a class="link-card__more" href="#enquire">Check availability →</a>
       </article>
       {% endfor %}

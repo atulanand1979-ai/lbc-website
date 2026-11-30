@@ -4,6 +4,7 @@ title: Charity Work
 permalink: /charity/
 description: Our annual charity hike, end-of-year Dinner and Dance, and the charities Leicester Bhangra Classes has supported, raising up to £90,000.
 ---
+{% from "photo.njk" import photo %}
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Charity work</span>
@@ -15,13 +16,13 @@ description: Our annual charity hike, end-of-year Dinner and Dance, and the char
 <section class="section">
   <div class="container grid grid--wide">
     <article class="card card--feature" id="hike">
-      <div class="ph ph--light ph--card">Photo: Annual charity hike</div>
+      {{ photo("charity-hike", "LBC hikers at the start line of the Khalsa Aid charity hike") }}
       <h2>Annual Hike</h2>
       {# CLIENT TO CONFIRM: amount raised for Khalsa Aid ("AMAN ADD THE AMOUNT HERE" in the content document). #}
       <p>Every year we do a hike for a charity. Last year we worked with Khalsa Aid and raised <b>[AMOUNT TO BE CONFIRMED]</b>.</p>
     </article>
     <article class="card card--feature" id="dinner-and-dance">
-      <div class="ph ph--light ph--card">Photo: Dinner and Dance</div>
+      {{ photo("charity-dinner-dance", "A packed dance floor at the LBC Dinner and Dance") }}
       <h2>Dinner and Dance</h2>
       <p>Our end of year party is the highlight of our year, where teachers and students come together to enjoy the night. Tickets for this get sold within 15 minutes of release time, so you have to be fast!</p>
       <p class="card__perfect">Gold members get an automatic seat reservation. <a href="/signup/#classes">See memberships</a></p>

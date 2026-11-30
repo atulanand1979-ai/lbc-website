@@ -5,6 +5,7 @@ permalink: /workshops/
 description: Bhangra workshops for workplaces, SEN schools, care homes and schools, tailored to your group and experience level.
 scripts: ["/js/enquiry.js"]
 ---
+{% from "photo.njk" import photo %}
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Workshops</span>
@@ -17,7 +18,7 @@ scripts: ["/js/enquiry.js"]
 <section class="section">
   <div class="container grid grid--wide">
     <article class="card card--feature" id="corporate">
-      <div class="ph ph--light ph--card">Photo: Corporate workshop</div>
+      {{ photo("workshop-corporate", "A group of workshop participants with their LBC teachers") }}
       <h2>Corporate Workshops</h2>
       <p>Bring energy, laughter and team spirit to your workplace with our Bhangra dance workshops! Our corporate sessions offer a fun and engaging way for colleagues to connect, build confidence and enjoy something different together. Whether you're planning a team-building day, a staff wellbeing event or a cultural celebration, our workshops can be tailored to suit your team and experience level.</p>
       <p class="card__perfect"><b>Perfect for:</b> Team-building days, staff events, wellbeing sessions and corporate celebrations.</p>
@@ -35,7 +36,7 @@ scripts: ["/js/enquiry.js"]
       <p class="card__perfect"><b>Perfect for:</b> Care homes, residential homes, day centres and community groups supporting older adults.</p>
     </article>
     <article class="card card--feature" id="school">
-      <div class="ph ph--light ph--card">Photo: School workshop</div>
+      {{ photo("workshop-school", "LBC teachers in a school hall") }}
       <h2>School Workshops</h2>
       <p>Make learning active, exciting and memorable with our school Bhangra workshops! Pupils can discover the vibrant traditions of Punjabi dance while developing coordination, rhythm, creativity and teamwork. Our sessions encourage children to express themselves, celebrate cultural diversity and learn about different traditions in an engaging, hands-on environment. Workshops can be adapted to suit different age groups and school events.</p>
       <p class="card__perfect"><b>Perfect for:</b> Primary and secondary schools, cultural diversity days, enrichment activities, PE lessons and school celebrations.</p>

@@ -1,0 +1,10 @@
+{#- Responsive photo from /img/photos (made by resizing: <name>-<small>.webp/.jpg and <name>-<large>.webp).
+    kind "card": 600/1000 widths, cropped to 4:3. kind "tall": 800/1200 widths, cropped to 4:5. -#}
+{% macro photo(name, alt, kind="card", position="center") -%}
+{%- set small = 600 if kind == "card" else 800 -%}
+{%- set large = 1000 if kind == "card" else 1200 -%}
+<picture>
+  <source type="image/webp" srcset="/img/photos/{{ name }}-{{ small }}.webp {{ small }}w, /img/photos/{{ name }}-{{ large }}.webp {{ large }}w" sizes="(max-width: 900px) 100vw, 560px">
+  <img class="photo photo--{{ kind }}" src="/img/photos/{{ name }}-{{ small }}.jpg" width="{{ small }}" height="{{ (small * 3 / 4) if kind == 'card' else (small * 5 / 4) }}" alt="{{ alt }}" loading="lazy" decoding="async" style="object-position: {{ position }}">
+</picture>
+{%- endmacro %}

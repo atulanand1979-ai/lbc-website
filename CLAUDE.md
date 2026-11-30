@@ -47,6 +47,7 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - `src/Lbc.Infrastructure` — Table Storage repos (`Tables/TableRepositories.cs`), JWT/passwords (`Security.cs`), SMTP (`Email.cs`), fake gateway, Turnstile, DI (`DependencyInjection.cs`).
 - `src/api/Lbc.Api` — thin HTTP functions; `Http/ApiHost.cs` does JSON parsing, error mapping and cookie auth.
 - `src/web` — Eleventy: `src/*.njk` pages, `src/js/*.js`, `src/css/site.css`, `src/staticwebapp.config.json` (CSP, headers, apiRuntime).
+- Photos: `src/web/src/img/photos/<name>-<width>.webp` (+ one `.jpg` fallback at the small width), inserted with the `photo(name, alt, kind, position)` macro from `src/_includes/photo.njk` (`{% from "photo.njk" import photo %}`). `card` = 600/1000 wide, cropped 4:3; `tall` = 800/1200, cropped 4:5; the Home hero is written out by hand (800/1400, 4:3). To add one: resize with Pillow (apply EXIF rotation, then save without EXIF so no GPS data ships), WebP quality ~76.
 - `tests/Lbc.Tests` — xUnit with in-memory fakes (`Fakes.cs`); run `dotnet test`.
 - Pinned versions: Microsoft.Extensions.* **10.0.x** (not 11 — must match the ASP.NET Core 10 shared framework in the Functions worker); MailKit 5 (`SendAsync(new SendRequest(msg))`); Eleventy 3.1.8.
 
@@ -78,7 +79,8 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - Derby start date assumed **4 Feb 2027** (doc: "starting in February") — editable in admin.
 - Gold copy says "advanced" but timetable says "Intermediate".
 - Names tidied from the doc: "Coppa Feel"/"Copper Feel" → "CoppaFeel!", "Leicester council" → "Leicester City Council", DWP name, Coventry neonatal ward → "UHCW Neonatal Ward".
-- Placeholders: photos, brand logos, student reviews, social links, shop products, YouTube titles.
+- Photos are from the client's iCloud album (chosen by Claude, 2026-11-22). Still to confirm: a real photo of founder Aman (the Home "who we are" photo is a generic teacher shot); the Dinner and Dance photo carries a "Riks Imaging" watermark and the Music Video one has event logos (check permission); consent from people shown, especially children.
+- Placeholders: SEN and Care home workshop photos, shop photos, brand logos, student reviews, social links, shop products, YouTube titles.
 
 ## Local development notes
 - Run steps are in `README.md` (Azurite + `func start` + `npm run watch` + `swa start`).
@@ -93,3 +95,4 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - 2026-11-22 — Fixed Sign out on live: the logout Set-Cookie never reached the browser when the cookie was already expired (`Cookies.Delete`, and `Max-Age=0` didn't help either — suspected Functions-host behaviour). Logout now overwrites `lbc_session` with an invalid value and no expiry; the account page checks `/api/me` afterwards and warns if still signed in.
 - 2026-11-22 — Memberships via GoCardless Direct Debit: `GoCardlessPaymentGateway`, webhooks parsed as a batch, demo Direct Debit page `/dev/fake-direct-debit.html` for the fake provider, join page copy says Direct Debit. Not yet tested against the GoCardless sandbox.
 - 2026-11-22 — Fixed garbled `â€”` in every email (mis-encoded em dashes in `EmailTemplates.cs`). Removed all visible em dashes from the site, emails and messages (new Copy style rule).
+- 2026-11-30 — Real photos on Home (hero + who we are), Workshops (corporate, school), Charity (hike, dinner and dance) and Book Us (all 6 occasions), resized to WebP with a JPEG fallback, EXIF stripped. New `photo` macro.
