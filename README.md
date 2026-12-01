@@ -43,7 +43,7 @@ dotnet test
 | `TABLES_CONNECTION_STRING` | Storage account connection string |
 | `Jwt__SigningKey` | ≥32 random characters; signs the session cookie |
 | `Site__BaseUrl` | e.g. `https://www.leicesterbhangraclasses.co.uk` (links in emails, payment redirects) |
-| `Site__AdminEmail` | Inbox for enquiries |
+| `Site__AdminEmail` | Admin inbox: gets enquiries plus a copy of every booking, membership and payment-problem email (password emails are not copied) |
 | `Smtp__Mode` = `Smtp`, `Smtp__Host`, `Smtp__Port`, `Smtp__Security` (`StartTls`/`SslOnConnect`), `Smtp__Username`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Sending mailbox (Gmail: `smtp.gmail.com`, 587, `StartTls`, app password; From must be the Gmail address) |
 | `Smtp__RedirectAllTo` | Testing only: every email goes to this address, subject prefixed with the real recipient. Remove before go-live |
 | `Payments__Provider` | `GoCardless` (memberships by Bacs Direct Debit) or `Fake` (local/demo: memberships open `/dev/fake-direct-debit.html`). Anything else refuses checkouts |

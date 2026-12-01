@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using Lbc.Core.Abstractions;
 using Lbc.Core.Domain;
 
@@ -41,9 +41,11 @@ public static class EmailTemplates
             <p>{(payAtClass
                 ? $"Please pay {Money.Format(booking.AmountPence)} when you get to the class and give your name to the teacher."
                 : "Just give your name to the teacher when you arrive.")} Wear comfy clothes and trainers and bring water.</p>
-            {account}
             """;
-        return new(booking.Email, $"Booking confirmed: {booking.Date:ddd d MMM}", Layout(site.BusinessName, "Your class is booked", body));
+        return new(booking.Email, $"Booking confirmed: {booking.Date:ddd d MMM}", Layout(site.BusinessName, "Your class is booked", body + account))
+        {
+            AdminCopyHtml = AdminCopy(site, "Your class is booked", booking.Name, booking.Email, body, booking.Phone),
+        };
     }
 
     public static EmailMessage MembershipStarted(SiteOptions site, User user, Membership membership, Venue? homeVenue, string? setPasswordUrl)
@@ -61,9 +63,11 @@ public static class EmailTemplates
             <p>Hi {E(user.Name)}, welcome to the LBC family!</p>
             <p><b>{membership.Tier} membership</b>: {Money.Format(membership.MonthlyPricePence)} per month.<br>{scope}</p>
             <p>No need to book. Just turn up and give your name to the teacher.</p>
-            {account}
             """;
-        return new(user.Email, $"Welcome to your {membership.Tier} membership", Layout(site.BusinessName, "Membership active", body));
+        return new(user.Email, $"Welcome to your {membership.Tier} membership", Layout(site.BusinessName, "Membership active", body + account))
+        {
+            AdminCopyHtml = AdminCopy(site, "Membership active", user.Name, user.Email, body, user.Phone),
+        };
     }
 
     public static EmailMessage MembershipPaymentFailed(SiteOptions site, User user, Membership membership)
@@ -72,8 +76,21 @@ public static class EmailTemplates
             <p>Hi {E(user.Name)}, we couldn't take this month's payment for your {membership.Tier} membership.</p>
             <p>Please check your payment details or get in touch with us at <a href="mailto:{E(site.AdminEmail)}">{E(site.AdminEmail)}</a>.</p>
             """;
-        return new(user.Email, "Your membership payment didn't go through", Layout(site.BusinessName, "Payment problem", body));
+        return new(user.Email, "Your membership payment didn't go through", Layout(site.BusinessName, "Payment problem", body))
+        {
+            AdminCopyHtml = AdminCopy(site, "Payment problem", user.Name, user.Email, body, user.Phone),
+        };
     }
+
+    /// <summary>
+    /// The admin's copy of a customer email: who it went to, then the customer's text.
+    /// Account links are never included, so the admin inbox can't be used to sign in as a customer.
+    /// </summary>
+    private static string AdminCopy(SiteOptions site, string heading, string name, string email, string bodyHtml, string? phone) => Layout(site.BusinessName, heading, $"""
+        <p style="background:#F5F3EC;border:1px solid #0B0B0B;border-radius:8px;padding:10px 12px;font-size:14px;margin:0 0 16px">
+        Copy for {E(site.BusinessName)}. Sent to {E(name)} &lt;{E(email)}&gt;{(string.IsNullOrWhiteSpace(phone) ? "" : $", phone {E(phone)}")}.</p>
+        {bodyHtml}
+        """);
 
     public static EmailMessage SetPassword(SiteOptions site, string email, string url, bool isReset)
     {

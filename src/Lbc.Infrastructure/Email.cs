@@ -1,4 +1,5 @@
-﻿using Lbc.Core.Abstractions;
+using Lbc.Core;
+using Lbc.Core.Abstractions;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -28,10 +29,33 @@ public sealed class SmtpOptions
     public string? RedirectAllTo { get; set; }
 }
 
-/// <summary>Sends mail through any SMTP server (the client's own mailbox provider).</summary>
-public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, ILogger<SmtpEmailSender> logger) : IEmailSender
+/// <summary>
+/// Sends mail through any SMTP server (the client's own mailbox provider).
+/// Messages with <see cref="EmailMessage.AdminCopyHtml"/> are also copied to Site:AdminEmail.
+/// </summary>
+public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, IOptions<SiteOptions> site, ILogger<SmtpEmailSender> logger) : IEmailSender
 {
     public async Task SendAsync(EmailMessage message, CancellationToken ct = default)
+    {
+        await SendOneAsync(message, ct);
+
+        var admin = site.Value.AdminEmail?.Trim();
+        if (message.AdminCopyHtml is null || string.IsNullOrEmpty(admin)
+            || string.Equals(admin, message.To, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        // The customer's email has gone; a failed copy must not make the caller think otherwise.
+        try
+        {
+            await SendOneAsync(new EmailMessage(admin, $"Copy: {message.Subject} (to {message.To})", message.AdminCopyHtml, ReplyTo: message.To), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Failed to send admin copy of '{Subject}'", message.Subject);
+        }
+    }
+
+    private async Task SendOneAsync(EmailMessage message, CancellationToken ct)
     {
         var o = options.Value;
         if (!string.IsNullOrWhiteSpace(o.RedirectAllTo))

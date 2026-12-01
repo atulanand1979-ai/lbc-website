@@ -67,7 +67,14 @@ public interface IPaymentEventLog
     Task ReleaseAsync(string eventId, CancellationToken ct = default);
 }
 
-public sealed record EmailMessage(string To, string Subject, string HtmlBody, string? ReplyTo = null);
+public sealed record EmailMessage(string To, string Subject, string HtmlBody, string? ReplyTo = null)
+{
+    /// <summary>
+    /// When set, a copy with this body is also sent to the admin inbox (Site:AdminEmail).
+    /// Left null for emails that only make sense to their recipient, such as password links.
+    /// </summary>
+    public string? AdminCopyHtml { get; init; }
+}
 
 public interface IEmailSender
 {
