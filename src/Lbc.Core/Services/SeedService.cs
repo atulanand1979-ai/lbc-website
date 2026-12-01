@@ -25,9 +25,6 @@ public sealed class SeedService(IVenueRepository venues, IClassRepository classe
             [new(DayOfWeek.Thursday, 19, ClassLevel.Beginners), new(DayOfWeek.Thursday, 20, ClassLevel.Intermediate)]),
         new("wolverhampton", "Wolverhampton", "Dormston School", "Mill Bank, Sedgley", "DY3 1SN", null,
             [new(DayOfWeek.Thursday, 19, ClassLevel.Beginners)]),
-        // Content document says "starting in February"; first Thursday of Feb 2027 assumed — admin can change it.
-        new("derby", "Derby", "Derby Moor Spencer Academy", "Moorway Lane, Littleover", "DE23 2FS", new DateOnly(2027, 2, 4),
-            [new(DayOfWeek.Thursday, 19, ClassLevel.Beginners)]),
     ];
 
     /// <summary>Returns false (and does nothing) if any venue already exists.</summary>

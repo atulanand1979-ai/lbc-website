@@ -15,7 +15,7 @@ Context for anyone (human or Claude) picking this project up. How-to-run and the
 7. One-off data scripts go in the session scratchpad, not the repo. Pattern that works: a .NET file-based app (`dotnet run x.cs`) with `#:project ...\Lbc.Infrastructure.csproj`, `#:package Microsoft.Extensions.*@10.0.15`, `#:property PublishAot=false`, connection string from env var, calling `ScheduleAdminService`/repositories so rows match the app's shape.
 
 ## The project
-Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekly classes in 8 English cities, workshops, event performances). Built by a senior .NET developer for the client. Inputs from the client:
+Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekly classes in 7 English cities (Leicester, Bedford, Northampton, Kettering, Nottingham, Coventry, Wolverhampton), workshops, event performances). Built by a senior .NET developer for the client. Inputs from the client:
 - Design template: Claude Design canvas `https://claude.ai/artifact/L9Ei5yU96vLyYANu5Youkp` (9 boards: Home, Workshops, Locations, Sign Up, Book Us, Charity, Reviews, Shop, Contact). Yellow `#FFD400` / black `#0B0B0B`, Anton (display) + Inter (body). Recreated as classes in `src/web/src/css/site.css`.
 - Content document `wesbite content page.docx` (page copy, venues, prices, artists, "trusted by", charities, press links). Copy has been transcribed into the `.njk` pages.
 
@@ -39,8 +39,8 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - **Frontend: plain HTML/CSS + vanilla JS modules, Eleventy only for the shared header/footer layout.** No SPA framework (SEO, simplicity). Developer chose this over Blazor/Astro.
 - Admin API routes are under `/api/manage/*` because Azure Functions reserves `/admin`.
 - Venues/classes live in Table Storage; `_data/venues.json` is only a build-time fallback for SEO on the Locations page and is replaced at runtime by `/api/venues`.
-- Prices charged come from config (`Pricing__*`); prices shown in page copy are text and must be kept in step manually.
-- First admin: `POST /api/manage/bootstrap` with header `x-bootstrap-key` = `ADMIN_BOOTSTRAP_KEY`; returns `setPasswordUrl` (needed because email is log-only at first). Refuses once an admin exists. Then `/admin/` → "Load the 8 places" seeds venues from `SeedService`.
+- Social links (footer) and each city's Instagram account (button on the Locations cards, also used by `js/locations.js`) live in `_data/site.json` (`social`, `instagram`). Prices charged come from config (`Pricing__*`); prices shown in page copy are text and must be kept in step manually.
+- First admin: `POST /api/manage/bootstrap` with header `x-bootstrap-key` = `ADMIN_BOOTSTRAP_KEY`; returns `setPasswordUrl` (needed because email is log-only at first). Refuses once an admin exists. Then `/admin/` → "Load the 7 places" seeds venues from `SeedService`.
 
 ## Code map
 - `src/Lbc.Core` — entities, services (`CheckoutService`, `PaymentEventProcessor`, `AccountService`, `ScheduleAdminService`, `MemberAdminService`, `CatalogService`, `ScheduleCalculator`), interfaces.
@@ -64,7 +64,7 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 
 ## Status / next steps
 1. ✅ Deployed (site + API + Table Storage working). Admin account created (developer's gmail) via bootstrap; `ADMIN_BOOTSTRAP_KEY` can now be deleted.
-2. ✅ Live places: **Leicester, Bedford, Kettering only** (developer's choice — the other 5 from `SeedService` are not loaded; add them via Admin → Places when wanted. The "Load the 8 places" button is a no-op once any place exists). Next: smoke-test PAYG (pay at class) + membership with the fake gateway.
+2. ✅ Live places: **Leicester, Bedford, Kettering only** (developer's choice — the other 4 from `SeedService` are not loaded; add them via Admin → Places when wanted. The "Load the 7 places" button is a no-op once any place exists). Next: smoke-test PAYG (pay at class) + membership with the fake gateway.
 3. Payments: GoCardless integrated in code. Client is applying for a GoCardless account (in the client's name; developer to be added as a team member). Next: test against a sandbox account, then set `Payments__Provider=GoCardless`, `Payments__GoCardless__*` and register `<base>/api/payments/webhook` in GoCardless (live-settings approval needed). Blocks go-live.
 4. Email: sending from a dedicated Gmail for testing, all redirected to the developer. Before go-live: decide the final mailbox (client's own or the Gmail), remove `Smtp__RedirectAllTo`, set `Site__AdminEmail` to the client's inbox. No way yet to add more admins (bootstrap only works once) — needs a script or an admin-area feature.
 5. Custom domain (client currently uses leicesterbhangraclasses.co.uk) → update `Site__BaseUrl`.
@@ -76,11 +76,10 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 
 ## Content the client must confirm
 - Hike amount for Khalsa Aid (doc says "AMAN ADD THE AMOUNT HERE") — placeholder on Charity page.
-- Derby start date assumed **4 Feb 2027** (doc: "starting in February") — editable in admin.
 - Gold copy says "advanced" but timetable says "Intermediate".
 - Names tidied from the doc: "Coppa Feel"/"Copper Feel" → "CoppaFeel!", "Leicester council" → "Leicester City Council", DWP name, Coventry neonatal ward → "UHCW Neonatal Ward".
-- Photos are from the client's iCloud album (chosen by Claude, 2026-11-22). Still to confirm: a real photo of founder Aman (the Home "who we are" photo is a generic teacher shot); the Dinner and Dance photo carries a "Riks Imaging" watermark and the Music Video one has event logos (check permission); consent from people shown, especially children.
-- Placeholders: SEN and Care home workshop photos, shop photos, brand logos, student reviews, social links, shop products, YouTube titles.
+- Photos are from the client's iCloud album (chosen by Claude, 2026-11-22; SEN and Care home workshop photos added 2026-12-01). Still to confirm: a real photo of founder Aman (the Home "who we are" photo is a generic teacher shot); the Dinner and Dance photo carries a "Riks Imaging" watermark and the Music Video one has event logos (check permission); consent from people shown, especially children.
+- Placeholders: shop photos, brand logos, student reviews, Facebook link, shop products, YouTube titles.
 
 ## Local development notes
 - Run steps are in `README.md` (Azurite + `func start` + `npm run watch` + `swa start`).
@@ -96,3 +95,4 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - 2026-11-22 — Memberships via GoCardless Direct Debit: `GoCardlessPaymentGateway`, webhooks parsed as a batch, demo Direct Debit page `/dev/fake-direct-debit.html` for the fake provider, join page copy says Direct Debit. Not yet tested against the GoCardless sandbox.
 - 2026-11-22 — Fixed garbled `â€”` in every email (mis-encoded em dashes in `EmailTemplates.cs`). Removed all visible em dashes from the site, emails and messages (new Copy style rule).
 - 2026-11-30 — Real photos on Home (hero + who we are), Workshops (corporate, school), Charity (hike, dinner and dance) and Book Us (all 6 occasions), resized to WebP with a JPEG fallback, EXIF stripped. New `photo` macro.
+- 2026-12-01 — Derby dropped: 7 cities everywhere (copy, footer, `venues.json`, `SeedService`). Footer Instagram (Leicester account), YouTube and TikTok links set; each city card on Locations links to that city's Instagram. SEN and Care home workshop photos added; header nav spacing tweaked.

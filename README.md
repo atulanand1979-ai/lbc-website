@@ -29,7 +29,7 @@ If Windows Smart App Control blocks the locally built DLLs, use `docker compose 
 ```powershell
 curl -X POST http://localhost:4280/api/manage/bootstrap -H "x-bootstrap-key: <ADMIN_BOOTSTRAP_KEY>" -H "Content-Type: application/json" -d '{"email":"you@example.com","name":"Your Name"}'
 ```
-Follow the set-password link (in the log locally / your inbox in production), then open `/admin/` → **Load the 8 places from the content document**, or add places and weekly classes by hand. Bootstrap stops working once an admin exists.
+Follow the set-password link (in the log locally / your inbox in production), then open `/admin/` → **Load the 7 places from the content document**, or add places and weekly classes by hand. Bootstrap stops working once an admin exists.
 
 ## Tests
 ```powershell

@@ -2,6 +2,7 @@
 import { api, esc } from "./api.js";
 
 const list = document.querySelector("[data-venues]");
+const instagram = JSON.parse(list?.dataset.instagram || "{}");
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const time = (hhmm) => {
   const [h, m] = hhmm.split(":").map(Number);
@@ -25,6 +26,7 @@ function render(v) {
     <div class="btn-row">
       <a class="btn btn--yellow-outline btn--small" href="/book/?venue=${encodeURIComponent(v.slug)}">Book a class</a>
       <a class="btn btn--small" href="${esc(map)}" target="_blank" rel="noopener">Map</a>
+      ${instagram[v.slug] ? `<a class="btn btn--small" href="${esc(instagram[v.slug])}" target="_blank" rel="noopener">Instagram</a>` : ""}
     </div>
   </article>`;
 }
