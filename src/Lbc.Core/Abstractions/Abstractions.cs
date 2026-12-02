@@ -70,10 +70,13 @@ public interface IPaymentEventLog
 public sealed record EmailMessage(string To, string Subject, string HtmlBody, string? ReplyTo = null)
 {
     /// <summary>
-    /// When set, a copy with this body is also sent to the admin inbox (Site:AdminEmail).
+    /// When set, a notice with this body is also sent to the admin inbox (Site:AdminEmail), reply-to the customer.
     /// Left null for emails that only make sense to their recipient, such as password links.
     /// </summary>
     public string? AdminCopyHtml { get; init; }
+
+    /// <summary>Subject of the admin notice; defaults to "Copy: {Subject} (to {To})".</summary>
+    public string? AdminCopySubject { get; init; }
 }
 
 public interface IEmailSender

@@ -30,6 +30,23 @@ public class EmailTests
         Assert.DoesNotContain("SECRET", m.AdminCopyHtml);
         Assert.Contains("sam@example.com", m.AdminCopyHtml);
         Assert.Contains("Leicester, Monday 7pm", m.AdminCopyHtml);
+        Assert.Contains("Collect £7.50 at the class", m.AdminCopyHtml);
+        Assert.Equal("New booking: Sam, Leicester, Monday 7pm, Mon 7 Dec", m.AdminCopySubject);
+    }
+
+    [Fact]
+    public void Payment_failed_admin_notice_says_what_happened_and_what_to_do()
+    {
+        var user = new User { UserId = "u1", Email = "sam@example.com", Name = "Sam Kaur", Phone = "07700900000" };
+        var membership = new Membership { Id = "m1", Email = user.Email, Tier = MembershipTier.Bronze, MonthlyPricePence = 2500 };
+
+        var m = EmailTemplates.MembershipPaymentFailed(Site, user, membership);
+
+        Assert.Equal("Payment failed: Sam Kaur (Bronze membership)", m.AdminCopySubject);
+        Assert.Contains("£25 Direct Debit payment", m.AdminCopyHtml);
+        Assert.Contains("07700900000", m.AdminCopyHtml);
+        Assert.Contains("What to do", m.AdminCopyHtml);
+        Assert.DoesNotContain("What to do", m.HtmlBody);
     }
 
     [Fact]
@@ -47,8 +64,10 @@ public class EmailTests
 
         await sender.SendAsync(new EmailMessage("sam@example.com", "Booking confirmed", "<p>customer</p>") { AdminCopyHtml = "<p>copy</p>" });
         await sender.SendAsync(new EmailMessage("sam@example.com", "Reset your password", "<p>link</p>"));
+        await sender.SendAsync(new EmailMessage("sam@example.com", "Payment problem", "<p>customer</p>") { AdminCopyHtml = "<p>notice</p>", AdminCopySubject = "Payment failed: Sam" });
 
-        Assert.Equal(3, log.Messages.Count);
+        Assert.Equal(5, log.Messages.Count);
+        Assert.Contains("Payment failed: Sam", log.Messages[4]);
         Assert.Contains("To=sam@example.com", log.Messages[0]);
         Assert.Contains("To=admin@lbc.test", log.Messages[1]);
         Assert.Contains("Copy: Booking confirmed (to sam@example.com)", log.Messages[1]);

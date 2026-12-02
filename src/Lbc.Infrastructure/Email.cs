@@ -47,7 +47,8 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, IOptions<Site
         // The customer's email has gone; a failed copy must not make the caller think otherwise.
         try
         {
-            await SendOneAsync(new EmailMessage(admin, $"Copy: {message.Subject} (to {message.To})", message.AdminCopyHtml, ReplyTo: message.To), ct);
+            var subject = message.AdminCopySubject ?? $"Copy: {message.Subject} (to {message.To})";
+            await SendOneAsync(new EmailMessage(admin, subject, message.AdminCopyHtml, ReplyTo: message.To), ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

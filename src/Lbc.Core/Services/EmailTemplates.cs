@@ -42,9 +42,16 @@ public static class EmailTemplates
                 ? $"Please pay {Money.Format(booking.AmountPence)} when you get to the class and give your name to the teacher."
                 : "Just give your name to the teacher when you arrive.")} Wear comfy clothes and trainers and bring water.</p>
             """;
+        var adminBody = AdminNotice(
+            $"<p>{E(booking.Name)} has booked a Pay As You Go class.</p>",
+            [("Customer", E(booking.Name)), ("Email", E(booking.Email)), ("Phone", E(booking.Phone)),
+             ("Class", E(booking.ClassLabel)), ("Date", $"{booking.Date:dddd d MMMM yyyy}"), ("Where", E(where)),
+             ("Payment", payAtClass ? $"<b>Collect {Money.Format(booking.AmountPence)} at the class</b>" : $"Paid online ({Money.Format(booking.AmountPence)})")],
+            "<p>They're on the class register in the admin area. We've emailed them a confirmation.</p>");
         return new(booking.Email, $"Booking confirmed: {booking.Date:ddd d MMM}", Layout(site.BusinessName, "Your class is booked", body + account))
         {
-            AdminCopyHtml = AdminCopy(site, "Your class is booked", booking.Name, booking.Email, body, booking.Phone),
+            AdminCopySubject = $"New booking: {booking.Name}, {booking.ClassLabel}, {booking.Date:ddd d MMM}",
+            AdminCopyHtml = Layout(site.BusinessName, "New booking", adminBody),
         };
     }
 
@@ -64,9 +71,16 @@ public static class EmailTemplates
             <p><b>{membership.Tier} membership</b>: {Money.Format(membership.MonthlyPricePence)} per month.<br>{scope}</p>
             <p>No need to book. Just turn up and give your name to the teacher.</p>
             """;
+        var adminBody = AdminNotice(
+            $"<p>{E(user.Name)} has set up a Direct Debit and is now a {membership.Tier} member.</p>",
+            [("Customer", E(user.Name)), ("Email", E(user.Email)), ("Phone", E(user.Phone)),
+             ("Membership", $"{membership.Tier}, {Money.Format(membership.MonthlyPricePence)} per month by Direct Debit"),
+             ("Covers", scope)],
+            "<p>Members don't book. They'll show on the register for the classes their membership covers. We've emailed them a welcome.</p>");
         return new(user.Email, $"Welcome to your {membership.Tier} membership", Layout(site.BusinessName, "Membership active", body + account))
         {
-            AdminCopyHtml = AdminCopy(site, "Membership active", user.Name, user.Email, body, user.Phone),
+            AdminCopySubject = $"New {membership.Tier} member: {user.Name}",
+            AdminCopyHtml = Layout(site.BusinessName, "New member", adminBody),
         };
     }
 
@@ -76,21 +90,32 @@ public static class EmailTemplates
             <p>Hi {E(user.Name)}, we couldn't take this month's payment for your {membership.Tier} membership.</p>
             <p>Please check your payment details or get in touch with us at <a href="mailto:{E(site.AdminEmail)}">{E(site.AdminEmail)}</a>.</p>
             """;
+        var adminBody = AdminNotice(
+            $"<p>We couldn't take this month's {Money.Format(membership.MonthlyPricePence)} Direct Debit payment for {E(user.Name)}'s {membership.Tier} membership.</p>",
+            [("Customer", E(user.Name)), ("Email", E(user.Email)), ("Phone", E(user.Phone)),
+             ("Membership", $"{membership.Tier}, {Money.Format(membership.MonthlyPricePence)} per month")],
+            $"""
+            <p>Their membership now shows as <b>PastDue</b> in the admin area. They still appear on class registers until it's cancelled. We've emailed {E(user.Name)} asking them to check their payment details.</p>
+            <p><b>What to do:</b> get in touch with them (reply to this email to write to them), and check the payment in GoCardless. If they want to stop, cancel the membership in the admin area.</p>
+            """);
         return new(user.Email, "Your membership payment didn't go through", Layout(site.BusinessName, "Payment problem", body))
         {
-            AdminCopyHtml = AdminCopy(site, "Payment problem", user.Name, user.Email, body, user.Phone),
+            AdminCopySubject = $"Payment failed: {user.Name} ({membership.Tier} membership)",
+            AdminCopyHtml = Layout(site.BusinessName, "A membership payment failed", adminBody),
         };
     }
 
     /// <summary>
-    /// The admin's copy of a customer email: who it went to, then the customer's text.
+    /// Body of an admin notice: a summary line, the customer's details, then what happens next.
     /// Account links are never included, so the admin inbox can't be used to sign in as a customer.
     /// </summary>
-    private static string AdminCopy(SiteOptions site, string heading, string name, string email, string bodyHtml, string? phone) => Layout(site.BusinessName, heading, $"""
-        <p style="background:#F5F3EC;border:1px solid #0B0B0B;border-radius:8px;padding:10px 12px;font-size:14px;margin:0 0 16px">
-        Copy for {E(site.BusinessName)}. Sent to {E(name)} &lt;{E(email)}&gt;{(string.IsNullOrWhiteSpace(phone) ? "" : $", phone {E(phone)}")}.</p>
-        {bodyHtml}
-        """);
+    private static string AdminNotice(string intro, (string Label, string Html)[] rows, string outro) => $"""
+        {intro}
+        <table role="presentation" cellpadding="6" style="border-collapse:collapse;font-size:15px">
+        {string.Concat(rows.Where(r => !string.IsNullOrWhiteSpace(r.Html)).Select(r => $"<tr><td><b>{r.Label}</b></td><td>{r.Html}</td></tr>"))}
+        </table>
+        {outro}
+        """;
 
     public static EmailMessage SetPassword(SiteOptions site, string email, string url, bool isReset)
     {
