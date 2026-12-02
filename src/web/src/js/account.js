@@ -58,9 +58,15 @@ async function load() {
     accountPanel.hidden = false;
     render(account);
   } catch (err) {
-    if (!(err instanceof ApiError && err.status === 401)) throw err;
+    // Not signed in (401) is normal. Anything else: still show the sign-in box, with a warning, never a blank page.
     accountPanel.hidden = true;
     loginPanel.hidden = false;
+    if (!(err instanceof ApiError && err.status === 401)) {
+      const msg = loginForm.querySelector("[data-message]");
+      msg.textContent = "We couldn't check whether you're signed in. Please try again in a moment.";
+      msg.className = "alert alert--error";
+      msg.hidden = false;
+    }
   }
 }
 

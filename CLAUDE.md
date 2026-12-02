@@ -24,7 +24,7 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - **Memberships (monthly):** Bronze £25 = unlimited Beginners in **one chosen city** (home venue); Silver £35 = unlimited Beginners, all cities; Gold £45 = Beginners + advanced, all cities, plus perks.
 - **Members never book.** They turn up; the teacher checks names. The system does **not** enforce tier/city eligibility.
 - **Admin** manages places and weekly schedules ("every Monday 7pm"), skip dates (bank holidays), sees the class register (confirmed PAYG with "Collect £7.50" for pay-at-class + eligible members), changes a Bronze member's home city, cancels memberships, reads enquiries. Admin does all member operations.
-- Member account area: current membership + upcoming/past PAYG bookings. **No self-service cancel/upgrade** (maybe later; cancellation rules still undecided).
+- Member account area: current membership + upcoming/past PAYG bookings. **No self-service cancel/upgrade** (maybe later; cancellation rules still undecided). No sign-up form: an account exists once someone books or joins (password set from the emailed link or "Forgotten password?"). Way in: "My account" in the yellow top bar on every page (desktop nav has no room; the hamburger menu and footer also link it).
 - Not needed: SMS/reminders, under-18 handling, migrating existing members, teacher logins.
 - Shop: "coming soon" page only for now (phase 2).
 
@@ -103,3 +103,4 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - 2026-12-02 — GoCardless sandbox: Gold join and payment confirmed work end to end. GoCardless page now shows the plan and price (mandate `description`); membership/subscription name is just "<Tier> membership". Form error messages no longer hide under the sticky header (`.alert` scroll margin); duplicate-membership message mentions the email address.
 - 2026-12-02 — GoCardless sandbox: Bronze join (£25) and payment failed (membership → PastDue, customer + admin emails) work. Admin emails rewritten as their own notices (clear subject, customer details, what to do) instead of copies of the customer's email.
 - 2026-12-02 — Added Northampton, Nottingham, Coventry and Wolverhampton (with their weekly classes, sort order 4-7) to the live tables, so all 7 places show on Locations, Book and Join.
+- 2026-12-02 — "My account" link added to the top bar (it was only in the mobile menu and footer). Account page now always shows the sign-in box, with a warning, if the sign-in check fails (was a blank page).
