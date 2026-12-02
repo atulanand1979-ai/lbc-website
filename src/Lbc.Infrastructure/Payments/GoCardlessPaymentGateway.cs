@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lbc.Core.Payments;
+using Lbc.Core.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -61,6 +62,9 @@ public sealed class GoCardlessPaymentGateway : IPaymentGateway
                 ["mandate_request"] = new JsonObject
                 {
                     ["scheme"] = "bacs",
+                    // Shown at the top of GoCardless's page; Bacs can't attach the subscription itself to the
+                    // billing request (subscription_request: request_type_not_supported_by_scheme, checked in sandbox).
+                    ["description"] = Truncate($"{r.Description}: {Money.Format(r.MonthlyAmountPence)} per month", 255),
                     ["metadata"] = new JsonObject { [RefKey] = r.Reference },
                 },
                 ["metadata"] = metadata,

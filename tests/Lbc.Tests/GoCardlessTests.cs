@@ -59,6 +59,7 @@ public class GoCardlessTests
         Assert.Equal("https://pay-sandbox.gocardless.com/flow/BRF1", session.RedirectUrl);
         var br = JsonNode.Parse(api.Requests[0].Body!)!["billing_requests"]!;
         Assert.Equal("bacs", br["mandate_request"]!["scheme"]!.GetValue<string>());
+        Assert.Equal("Bronze membership: £25 per month", br["mandate_request"]!["description"]!.GetValue<string>());
         Assert.Equal("MS|m1", br["metadata"]!["lbc_ref"]!.GetValue<string>());
         Assert.Equal("2500", br["metadata"]!["lbc_amount"]!.GetValue<string>());
         var flow = JsonNode.Parse(api.Requests[1].Body!)!["billing_request_flows"]!;

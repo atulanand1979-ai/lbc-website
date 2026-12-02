@@ -94,7 +94,7 @@ public sealed class CheckoutService(
 
         var existing = await memberships.GetByEmailAsync(emailAddress, ct);
         if (existing.Any(m => m.IsLive))
-            throw new ValidationException("You already have an active membership. Please contact us if you'd like to change it.");
+            throw new ValidationException("There is already an active membership for this email address. Please contact us if you'd like to change it.");
 
         await accounts.EnsureUserAsync(emailAddress, name, phone, ct);
 
@@ -113,7 +113,7 @@ public sealed class CheckoutService(
         return await gateway.CreateRecurringCheckoutAsync(new RecurringPaymentRequest(
             PaymentReference.ForMembership(membership.Id),
             membership.MonthlyPricePence,
-            $"{tier} membership – {site.Value.BusinessName}",
+            $"{tier} membership",
             emailAddress, name,
             SuccessUrl: $"{baseUrl}/join/success.html",
             CancelUrl: $"{baseUrl}/signup.html?cancelled=1"), ct);
