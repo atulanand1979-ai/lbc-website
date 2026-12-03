@@ -38,6 +38,10 @@
       <a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
       <a href="/account/" class="main-nav__account" data-account-link>My account</a>
+      <div class="main-nav__contact">
+        <a href="{{ site.phoneHref }}">{{ site.phone }}</a>
+        <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+      </div>
     </nav>
     <a href="/signup/#classes" class="btn btn--yellow masthead__cta">Join a Class</a>
   </div>

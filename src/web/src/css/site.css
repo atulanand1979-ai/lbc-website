@@ -53,7 +53,7 @@ a:hover { opacity: .85; }
 .main-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; }
 .main-nav a { color: var(--white); text-decoration: none; font-size: 16px; font-weight: 600; padding: 12px 8px; border-bottom: 3px solid transparent; white-space: nowrap; }
 .main-nav a[aria-current="page"] { color: var(--yellow); font-weight: 800; border-bottom-color: var(--yellow); }
-.main-nav__account { display: none; }
+.main-nav__account, .main-nav__contact { display: none; }
 .masthead__cta { white-space: nowrap; flex-shrink: 0; }
 .nav-toggle { display: none; background: none; border: 2px solid var(--yellow); border-radius: 10px; width: 48px; height: 44px; cursor: pointer; padding: 0; }
 .nav-toggle__bars, .nav-toggle__bars::before, .nav-toggle__bars::after { display: block; width: 22px; height: 3px; background: var(--yellow); margin: 0 auto; position: relative; border-radius: 2px; content: ""; }
@@ -68,7 +68,10 @@ a:hover { opacity: .85; }
   .main-nav.is-open { display: flex; }
   .main-nav a { border-bottom: 1px solid #2A2A2A; padding: 14px 4px; }
   .main-nav a[aria-current="page"] { border-bottom-color: #2A2A2A; }
+  .main-nav.is-open { max-height: calc(100dvh - 64px); overflow-y: auto; }
   .main-nav__account { display: block; }
+  .main-nav__contact { display: flex; flex-wrap: wrap; gap: 0 20px; padding-top: 6px; }
+  .main-nav .main-nav__contact a { border-bottom: 0; padding: 12px 4px; font-size: 14px; font-weight: 600; color: var(--muted-on-dark); overflow-wrap: anywhere; }
 }
 
 /* ---------- Buttons ---------- */
@@ -203,6 +206,7 @@ h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.05; }
 
 /* Step picker for Pay As You Go */
 .steps { display: flex; flex-direction: column; gap: 28px; }
+.step { scroll-margin-top: 140px; }
 .step__title { font-family: var(--display); font-size: 26px; text-transform: uppercase; margin: 0 0 12px; display: flex; gap: 12px; align-items: center; }
 .step__num { width: 36px; height: 36px; border-radius: 999px; background: var(--yellow); display: inline-flex; align-items: center; justify-content: center; font-size: 20px; border: 2px solid var(--black); flex: 0 0 36px; }
 .options { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
@@ -269,17 +273,68 @@ dialog::backdrop { background: rgb(11 11 11 / .6); }
 /* ---------- Small screens ---------- */
 @media (max-width: 720px) {
   :root { --gutter: 16px; }
-  body { font-size: 16px; }
-  .section { padding: 64px 0; }
-  .hero { padding: 48px 0 56px; }
-  .page-hero { padding: 48px 0; }
+  body { font-size: 15px; }
   .hero__inner, .split { gap: 32px; }
   .hero__copy, .hero__media, .split > * { flex-basis: 100%; }
   .ph--tall { min-height: 280px; }
-  .card--dark { padding: 26px; }
   .form-panel { padding: 20px; }
   .btn-row .btn { flex: 1 1 100%; }
-  .topbar__inner > span:first-child { display: none; }
-  .brand__badge { width: 44px; height: 44px; font-size: 18px; }
+  .btn-row { gap: 10px; }
+
+  /* Header: drop the yellow top bar (My account, phone and email are in the menu and footer) */
+  .topbar { display: none; }
+  .masthead { padding-top: 10px; padding-bottom: 10px; }
+  .brand__badge { width: 40px; height: 40px; font-size: 17px; }
   .brand__name { font-size: 19px; }
+  .brand__sub { font-size: 11px; }
+  .nav-toggle { width: 46px; height: 44px; }
+
+  /* Type */
+  input, select, textarea { font-size: 16px; } /* 16px stops iOS zooming in on focus */
+  .h-hero { font-size: clamp(40px, 11vw, 52px); }
+  .h-page { font-size: clamp(34px, 9vw, 44px); }
+  h2 { font-size: 28px; }
+  h3 { font-size: 22px; }
+  .lead { font-size: 16px; }
+  .eyebrow { font-size: 12px; padding: 5px 10px; }
+
+  /* Spacing */
+  .section { padding: 44px 0; }
+  .section--tight { padding: 32px 0; }
+  .hero, .page-hero { padding: 32px 0; }
+  .hero__copy, .page-hero__inner { gap: 16px; }
+  .section__inner { gap: 28px; }
+  .section__head { gap: 12px; }
+  .card, .price-card, .venue-card, .card--dark { padding: 20px; }
+  .card--dark .card__num { font-size: 36px; }
+
+  .stats { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .stat__value { font-size: 36px; }
+  .stat__label { font-size: 14px; }
+  .link-card { min-height: 0; gap: 12px; }
+  .link-card__title { font-size: 22px; }
+  .venue-card__city { font-size: 30px; }
+  .price-card__name { font-size: 28px; }
+  .price-card__price { font-size: 44px; }
+
+  /* Book / Join steps */
+  .step__title { font-size: 22px; }
+  .step__num { width: 32px; height: 32px; flex-basis: 32px; font-size: 17px; }
+  .options { grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 10px; }
+  .option span { padding: 10px 12px; }
+  .summary { padding: 14px 16px; }
+  .summary__price { font-size: 28px; }
+  .alert, .venue-card, .step { scroll-margin-top: 80px; }
+
+  /* Footer */
+  .site-footer { padding: 48px 0 24px; }
+  .site-footer__inner { gap: 32px; }
+  .site-footer__cols { gap: 28px; }
+  .site-footer__logo { font-size: 30px; }
+  .site-footer__col { gap: 0; }
+  .site-footer__col a { padding: 9px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

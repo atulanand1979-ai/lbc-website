@@ -25,9 +25,15 @@ const option = (name, value, title, sub, checked = false) => `
 
 function show(el, visible) { el.hidden = !visible; }
 
+// Bring a newly shown step into view (on phones it opens below the fold).
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function reveal(el) {
+  el.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+}
+
 function selected(name) { return form.querySelector(`input[name="${name}"]:checked`)?.value; }
 
-async function onVenueChange() {
+async function onVenueChange(scroll = true) {
   const venue = venues.find((v) => v.slug === selected("venueSlug"));
   show(dateStep, false); show(detailsStep, false);
   if (!venue) return;
@@ -35,16 +41,18 @@ async function onVenueChange() {
     ? venue.classes.map((c, i) => option("classId", c.id, c.level, `Every ${c.dayOfWeek} ${time(c.startTime)}–${time(c.endTime)}`, venue.classes.length === 1 && i === 0)).join("")
     : `<p class="muted">No classes are scheduled here yet.</p>`;
   show(classStep, true);
-  if (venue.classes.length === 1) await onClassChange();
+  if (venue.classes.length === 1) await onClassChange(scroll);
+  else if (scroll) reveal(classStep);
 }
 
-async function onClassChange() {
+async function onClassChange(scroll = true) {
   const venueSlug = selected("venueSlug");
   const classId = selected("classId");
   show(detailsStep, false);
   if (!classId) return;
   dateBox.innerHTML = `<p class="muted">Loading dates…</p>`;
   show(dateStep, true);
+  if (scroll) reveal(dateStep);
   try {
     const dates = await api(`venues/${encodeURIComponent(venueSlug)}/classes/${encodeURIComponent(classId)}/dates`);
     dateBox.innerHTML = dates.length
@@ -63,6 +71,7 @@ async function onDateChange() {
   summary.innerHTML = `<span>${esc(venue.city)} · ${esc(cls.label)}<br><span class="muted">${esc(date)}</span></span>
     <span class="summary__price">${prices ? `${money(prices.payAsYouGoPence)}<br><small class="muted">pay at class</small>` : ""}</span>`;
   show(detailsStep, true);
+  reveal(detailsStep);
 }
 
 form.addEventListener("change", (e) => {
@@ -83,7 +92,7 @@ handleSubmit(form, async (data) => {
     venues = (await api("venues")).filter((v) => v.classes.length);
     const wanted = params.get("venue");
     venueBox.innerHTML = venues.map((v) => option("venueSlug", v.slug, v.city, v.name, v.slug === wanted)).join("");
-    if (wanted && venues.some((v) => v.slug === wanted)) await onVenueChange();
+    if (wanted && venues.some((v) => v.slug === wanted)) await onVenueChange(false);
   } catch (err) {
     venueBox.innerHTML = `<p class="alert alert--error">${esc(err.message)}</p>`;
   }
