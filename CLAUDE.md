@@ -60,7 +60,7 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
   - Storage account **`stlbc2d8cxf9r`** (Standard LRS, UK South).
   - SWA app settings set: `TABLES_CONNECTION_STRING`, `Jwt__SigningKey`, `ADMIN_BOOTSTRAP_KEY`, `Site__BaseUrl`, `Site__AdminEmail` (developer's gmail for now), `Smtp__*` (Gmail), `Payments__Provider=GoCardless`, `Payments__GoCardless__Environment=sandbox`, `Payments__GoCardless__AccessToken`/`WebhookSecret` (developer's own GoCardless **sandbox** account), `Payments__FakeWebhookSecret` (kept so switching back to `Fake` is one setting). Read values with `az staticwebapp appsettings list -n swa-lbc -g rg-lbc` — never commit them.
   - **Email: dedicated Gmail `classesleicesterbhangra@gmail.com`** via `smtp.gmail.com:587` StartTls with an app password (set by the developer; never handle it in chat). Gmail forces From = that address.
-  - ⚠️ **`Smtp__RedirectAllTo` = developer's gmail** while testing: every system email (customer ones too) goes to the developer, subject prefixed `[to <real recipient>]`. Remove before go-live.
+  - ⚠️ **`Smtp__RedirectAllTo` = developer's gmail** while testing: every system email (customer ones too) goes to the developer, subject prefixed `[to <real recipient>]`. The setting can hold several addresses separated by `,` or `;`. Remove before go-live.
   - ⚠️ **Live site uses the GoCardless sandbox** for testing (since 2026-12-01): Join opens GoCardless's sandbox Direct Debit page, no real money. Sandbox webhook endpoint registered at `<SWA URL>/api/payments/webhook`. The sandbox token/secret were shown in a chat session: rotate them in the sandbox dashboard. Before go-live switch to the client's live account (`Environment=live`, live token + webhook on the real domain).
 - Repo commits use the developer's personal email (set in local git config), not the work email.
 
@@ -105,3 +105,4 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - 2026-12-02 — Added Northampton, Nottingham, Coventry and Wolverhampton (with their weekly classes, sort order 4-7) to the live tables, so all 7 places show on Locations, Book and Join.
 - 2026-12-02 — "My account" link added to the top bar (it was only in the mobile menu and footer). Account page now always shows the sign-in box, with a warning, if the sign-in check fails (was a blank page).
 - 2026-12-03 — Mobile sweep: yellow top bar hidden on phones (My account, phone, email moved to the bottom of the hamburger menu; footer unchanged), slimmer sticky header, smaller type/spacing on phones, menu closes on link tap and Escape. Book a class scrolls to the next step after each choice.
+- 2026-12-04 — `Smtp__RedirectAllTo` accepts a list of addresses (comma or semicolon separated).

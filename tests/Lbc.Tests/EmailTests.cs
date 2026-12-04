@@ -74,6 +74,13 @@ public class EmailTests
         Assert.Contains("Reset your password", log.Messages[2]);
     }
 
+    [Theory]
+    [InlineData("a@x.com", new[] { "a@x.com" })]
+    [InlineData(" a@x.com, b@y.com ", new[] { "a@x.com", "b@y.com" })]
+    [InlineData("a@x.com;b@y.com;", new[] { "a@x.com", "b@y.com" })]
+    public void Redirect_can_list_several_addresses(string setting, string[] expected)
+        => Assert.Equal(expected, SmtpEmailSender.SplitAddresses(setting));
+
     private sealed class ListLogger : ILogger<SmtpEmailSender>
     {
         public readonly List<string> Messages = [];

@@ -23,8 +23,8 @@ public sealed class SmtpOptions
     public string FromAddress { get; set; } = "info@leicesterbhangraclasses.co.uk";
     public string FromName { get; set; } = "Leicester Bhangra Classes";
     /// <summary>
-    /// Testing aid: when set, every email goes to this address instead of its real recipient,
-    /// and the subject is prefixed with the original recipient. Leave empty in production.
+    /// Testing aid: when set, every email goes to this address (or comma/semicolon-separated addresses)
+    /// instead of its real recipient, and the subject is prefixed with the original recipient. Leave empty in production.
     /// </summary>
     public string? RedirectAllTo { get; set; }
 }
@@ -70,7 +70,7 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, IOptions<Site
 
         var mime = new MimeMessage();
         mime.From.Add(new MailboxAddress(o.FromName, o.FromAddress));
-        mime.To.Add(MailboxAddress.Parse(message.To));
+        foreach (var to in SplitAddresses(message.To)) mime.To.Add(MailboxAddress.Parse(to));
         if (message.ReplyTo is not null) mime.ReplyTo.Add(MailboxAddress.Parse(message.ReplyTo));
         mime.Subject = message.Subject;
         mime.Body = new BodyBuilder { HtmlBody = message.HtmlBody }.ToMessageBody();
@@ -88,4 +88,8 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, IOptions<Site
         await client.SendAsync(new SendRequest(mime), ct);
         await client.DisconnectAsync(true, ct);
     }
+
+    /// <summary>Splits "a@x.com, b@y.com; c@z.com" into its addresses.</summary>
+    public static string[] SplitAddresses(string addresses) =>
+        addresses.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
