@@ -60,7 +60,7 @@ dotnet test
 | Deploys | every push to `main` | GitHub Actions → "Build and deploy" → Run workflow → target `live` |
 | GitHub secret | `AZURE_STATIC_WEB_APPS_API_TOKEN` | `AZURE_STATIC_WEB_APPS_API_TOKEN_LIVE` |
 
-The site build reads `SITE_ENV`: only `live` leaves out the DEV banner and the `noindex` tag. Settings and data are separate per environment.
+The site build reads `SITE_ENV`: only `live` leaves out the DEV banner. Live also keeps the `noindex` tag (hidden from search engines) until launch: set the GitHub repository variable `LIVE_LAUNCHED` to `true` (Settings → Secrets and variables → Actions → Variables), then run the Live deploy again. Settings and data are separate per environment.
 
 ## Adding the real payment gateway
 Implement `IPaymentGateway` (`src/Lbc.Core/Payments/Payments.cs`) using the provider's hosted checkout, pass our `Reference` through as metadata, map its webhooks to `PaymentEvent`s in `ParseWebhookAsync` (verify the signature there), and register it in `src/Lbc.Infrastructure/DependencyInjection.cs`. Point the provider's webhook at `/api/payments/webhook`.

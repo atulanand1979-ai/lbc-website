@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE_ENV: ${{ inputs.target || 'dev' }}
+      # Repository variable. Until it is "true", Live is built with noindex (hidden from search engines).
+      LIVE_LAUNCHED: ${{ vars.LIVE_LAUNCHED }}
     # One deploy at a time per environment.
     concurrency: deploy-${{ inputs.target || 'dev' }}
     steps:

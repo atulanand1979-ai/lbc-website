@@ -5,7 +5,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
 
   // SITE_ENV=live is set by the Live deploy. Anything else (Dev, local) gets the DEV banner and noindex.
-  eleventyConfig.addGlobalData("isLive", process.env.SITE_ENV === "live");
+  // Live also stays noindex until launch day, when LIVE_LAUNCHED=true is set in GitHub.
+  const isLive = process.env.SITE_ENV === "live";
+  eleventyConfig.addGlobalData("isLive", isLive);
+  eleventyConfig.addGlobalData("isIndexable", isLive && process.env.LIVE_LAUNCHED === "true");
 
   eleventyConfig.addFilter("year", () => new Date().getFullYear());
 
