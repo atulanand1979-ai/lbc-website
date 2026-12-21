@@ -190,6 +190,12 @@ h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.05; }
 .venue-card__soon { display: inline-block; align-self: flex-start; background: var(--yellow); font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 4px; }
 .venue-card .btn-row { margin-top: auto; padding-top: 8px; }
 
+.teachers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 20px; list-style: none; padding: 0; margin: 0; }
+.teacher { background: var(--white); border: 2px solid var(--black); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; text-align: center; padding-bottom: 14px; }
+.teacher img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 12px; }
+.teacher__name { font-family: var(--display); font-size: 24px; line-height: 1.1; text-transform: uppercase; }
+.teacher__city { font-size: 14px; color: var(--ink-soft); }
+
 /* ---------- Forms ---------- */
 .form { display: flex; flex-direction: column; gap: 18px; }
 .form__row { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
@@ -319,6 +325,8 @@ dialog::backdrop { background: rgb(11 11 11 / .6); }
 
   .stats { grid-template-columns: repeat(2, 1fr); gap: 16px; }
   .logo-wall { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .teachers { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .teacher__name { font-size: 20px; }
   .logo-wall li { min-width: 0; overflow-wrap: anywhere; }
   .logo { max-height: 60px; }
   .stat__value { font-size: 36px; }

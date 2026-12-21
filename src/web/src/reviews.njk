@@ -17,11 +17,14 @@ description: What our students say, plus Leicester Bhangra Classes in the news, 
   <div class="container section__inner">
     <div class="section__head"><span class="eyebrow">Student reviews</span><h2>What our students say</h2></div>
     <div class="grid">
-      {% for i in [1, 2, 3] %}
+      {# CLIENT TO CONFIRM: permission to quote, and the names and cities to show. #}
+      {% for r in [
+        ["From the first class, you all made me feel not only welcome but also you gave me a sense of belonging. As it's not just about bhangra. It's about the community... and community means belonging.", "LBC student"],
+        ["This isn't just a “Bhangra Class” but so much more. A community of safety, warmth, culture and acceptance. I have grown so much because of this “Bhangra Class”.", "Bedford student"]
+      ] %}
       <figure class="card" style="margin:0">
-        <span aria-label="5 out of 5 stars" style="color:#C9A200;font-size:22px">★★★★★</span>
-        <blockquote style="margin:0;font-weight:600">[ADD STUDENT REVIEW: a short quote in their own words]</blockquote>
-        <figcaption class="muted">[Name] · [City] class</figcaption>
+        <blockquote style="margin:0;font-weight:600">{{ r[0] }}</blockquote>
+        <figcaption class="muted">{{ r[1] }}</figcaption>
       </figure>
       {% endfor %}
     </div>

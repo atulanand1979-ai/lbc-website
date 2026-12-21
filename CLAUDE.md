@@ -54,6 +54,7 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - `src/web` — Eleventy: `src/*.njk` pages, `src/js/*.js`, `src/css/site.css`, `src/staticwebapp.config.json` (CSP, headers, apiRuntime). Phone sizes live in the `@media (max-width: 720px)` block at the end of `site.css` (smaller type and spacing, 2-per-row stats and choice tiles; form inputs stay 16px so iOS doesn't zoom). `book.js` scrolls each newly shown step into view (`reveal()`).
 - Photos: `src/web/src/img/photos/<name>-<width>.webp` (+ one `.jpg` fallback at the small width), inserted with the `photo(name, alt, kind, position)` macro from `src/_includes/photo.njk` (`{% from "photo.njk" import photo %}`). `card` = 600/1000 wide, cropped 4:3; `tall` = 800/1200, cropped 4:5; the Home hero is written out by hand (800/1400, 4:3). To add one: resize with Pillow (apply EXIF rotation, then save without EXIF so no GPS data ships), WebP quality ~76.
 - Logos: `src/web/src/img/logos/<key>.webp`, listed in `_data/logos.json` (`companies`, `moreOrganisations`, `charities`, `press`) and shown with `logo` / `logoWall` from `_includes/logo.njk`. An entry without `logo` shows as text; to add one, save a trimmed WebP (about 400px wide) and add `logo`, `w`, `h`.
+- Teachers: `_data/teachers.json` (`name`, `photo` = file in `img/teachers/`, optional `city`), shown on Locations. `npm run watch` doesn't notice brand-new `_data` files: restart it.
 - `tests/Lbc.Tests` — xUnit with in-memory fakes (`Fakes.cs`); run `dotnet test`.
 - Pinned versions: Microsoft.Extensions.* **10.0.x** (not 11 — must match the ASP.NET Core 10 shared framework in the Functions worker); `Microsoft.Bcl.Cryptography` is referenced directly only to lift the vulnerable version MailKit brings in; MailKit 5 (`SendAsync(new SendRequest(msg))`). Check with `dotnet list package --vulnerable --include-transitive`; Eleventy 3.1.8.
 
@@ -91,9 +92,9 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 7. Cloudflare Turnstile keys for form anti-spam — more important now PAYG bookings need no payment.
 
 ## Client update December 2026 (`08122026 UPDATE.docx`)
-- **Done:** 8 cities wording; Locations A to Z with Derby "coming soon"; charity total (£110k+ on Home, £112,483.14 on Charity, counting up); membership perks and terms; Reviews "Music videos" title and text; SEN, care home and school workshop photos; Northants Telegraph link with Barchester logo on the care home card; company logos (Workshops and Book Us), 17 of 30 charity logos, news logos; Instagram reel buttons on Charity; shop prices (still "coming soon", no ordering).
+- **Done:** 8 cities wording; Locations A to Z with Derby "coming soon"; charity total (£110k+ on Home, £112,483.14 on Charity, counting up); membership perks and terms; Reviews "Music videos" title and text; SEN, care home and school workshop photos; Northants Telegraph link with Barchester logo on the care home card; company logos (Workshops and Book Us), 17 of 30 charity logos, news logos; Instagram reel buttons on Charity; shop prices (still "coming soon", no ordering); "Meet our teachers" on Locations (9 teachers, photos cropped from the client's poster) and two student quotes on Reviews.
 - **To do:** logos for 13 charities still shown as text (Charity Link, Zinthiya, Cransley Hospice, Movember, UHCW, Falcon, Red Nose Day, Home-Start, Faces; and Apanapan, Menphess, Open Kitchen, Ramadan Food Parcel Appeal, which need identifying).
-- **Waiting on the client:** "group tigers" photo for a full-width dark Home hero; the 8 city logos; teachers' names and photos for Locations; shop product photos.
+- **Waiting on the client:** "group tigers" photo for a full-width dark Home hero; the 8 city logos; each teacher's city and original photos; names and cities for the two student quotes; shop product photos.
 
 ## Copy style
 - **No em dashes (—) in anything visible** (pages, page descriptions, JS messages, emails, API errors): developer's request 2026-11-22. Use a full stop, comma, colon or brackets; `-` for empty table cells. Quote front-matter `description:` values that contain `: `. Save source files as UTF-8 (the email templates once had garbled `â€”` from a bad encoding).
@@ -108,7 +109,7 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - Gold copy says "advanced" but timetable says "Intermediate".
 - Names tidied from the doc: "Coppa Feel"/"Copper Feel" → "CoppaFeel!", "Leicester council" → "Leicester City Council", DWP name, Coventry neonatal ward → "UHCW Neonatal Ward".
 - Photos are from the client's iCloud album (chosen by Claude, 2026-11-22; SEN and Care home workshop photos added 2026-12-01). Still to confirm: a real photo of founder Aman (the Home "who we are" photo is a generic teacher shot); the Dinner and Dance photo carries a "Riks Imaging" watermark and the Music Video one has event logos (check permission); consent from people shown, especially children.
-- Placeholders: shop photos, student reviews, Facebook link, YouTube titles.
+- Placeholders: shop photos, Facebook link, YouTube titles.
 
 ## Local development notes
 - Run steps are in `README.md` (Azurite + `func start` + `npm run watch` + `swa start`).
@@ -141,3 +142,4 @@ Entries before 2026-12-21 that say "live" mean the original site, which is now *
 - 2026-12-21 — Live is hidden from search engines (`noindex`) until the GitHub variable `LIVE_LAUNCHED` is `true`. `.azurite/` git-ignored.
 - 2026-12-21 — Client update, second part: new SEN, care home and school workshop photos (consent pending, see above), company, charity and news logos, Instagram reels on Charity, care home press link, shop prices.
 - 2026-12-21 — Security updates: `Microsoft.Extensions.*` 10.0.15 → 10.0.16 and `Microsoft.Bcl.Cryptography` 10.0.2 → 10.0.16. No known vulnerable packages left.
+- 2026-12-21 — "Meet our teachers" section on Locations and two real student quotes on Reviews (placeholders and stars removed). Developer confirmed consent for both.

@@ -35,3 +35,15 @@ scripts: ["/js/locations.js"]
     </div>
   </div>
 </section>
+
+<section class="section section--cream" id="teachers">
+  <div class="container section__inner">
+    <div class="section__head"><span class="eyebrow">Our team</span><h2>Meet our teachers</h2></div>
+    {# Edit _data/teachers.json. "city" is optional and shown under the name. #}
+    <ul class="teachers">
+      {% for t in teachers %}
+      <li class="teacher"><img src="/img/teachers/{{ t.photo }}.webp" width="316" height="206" alt="{{ t.name }}, LBC teacher" loading="lazy" decoding="async"><span class="teacher__name">{{ t.name }}</span>{% if t.city %}<span class="teacher__city">{{ t.city }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
