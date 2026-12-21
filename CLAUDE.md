@@ -12,7 +12,7 @@ Context for anyone (human or Claude) picking this project up. How-to-run and the
 4. Commit/push only when asked. Commits use the developer's personal email (already in local git config).
 5. Never print secrets in chat; read them from `az staticwebapp appsettings list -n swa-lbc -g rg-lbc` (Dev) or `-n swa-lbc-live -g rg-lbc-live` (Live) into variables.
 6. `.claude/settings.json` has `ask` permission rules (az storage, appsettings set/delete, resource deletes, `gh workflow run`, `dotnet run`, anything naming either storage account, `TABLES_CONNECTION_STRING`/`LBC_TABLES`, or the live `/api/manage` URL) so these always prompt. Don't work around them; add a rule if a new live-write path appears.
-7. One-off data scripts go in the session scratchpad, not the repo. Pattern that works: a .NET file-based app (`dotnet run x.cs`) with `#:project ...\Lbc.Infrastructure.csproj`, `#:package Microsoft.Extensions.*@10.0.15`, `#:property PublishAot=false`, connection string from env var, calling `ScheduleAdminService`/repositories so rows match the app's shape.
+7. One-off data scripts go in the session scratchpad, not the repo. Pattern that works: a .NET file-based app (`dotnet run x.cs`) with `#:project ...\Lbc.Infrastructure.csproj`, `#:package Microsoft.Extensions.*@10.0.16`, `#:property PublishAot=false`, connection string from env var, calling `ScheduleAdminService`/repositories so rows match the app's shape.
 
 ## The project
 Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekly classes in 8 English cities (Bedford, Coventry, Derby from 4 February 2027, Kettering, Leicester, Northampton, Nottingham, Wolverhampton), workshops, event performances). Built by a senior .NET developer for the client. Inputs from the client:
@@ -55,7 +55,7 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - Photos: `src/web/src/img/photos/<name>-<width>.webp` (+ one `.jpg` fallback at the small width), inserted with the `photo(name, alt, kind, position)` macro from `src/_includes/photo.njk` (`{% from "photo.njk" import photo %}`). `card` = 600/1000 wide, cropped 4:3; `tall` = 800/1200, cropped 4:5; the Home hero is written out by hand (800/1400, 4:3). To add one: resize with Pillow (apply EXIF rotation, then save without EXIF so no GPS data ships), WebP quality ~76.
 - Logos: `src/web/src/img/logos/<key>.webp`, listed in `_data/logos.json` (`companies`, `moreOrganisations`, `charities`, `press`) and shown with `logo` / `logoWall` from `_includes/logo.njk`. An entry without `logo` shows as text; to add one, save a trimmed WebP (about 400px wide) and add `logo`, `w`, `h`.
 - `tests/Lbc.Tests` — xUnit with in-memory fakes (`Fakes.cs`); run `dotnet test`.
-- Pinned versions: Microsoft.Extensions.* **10.0.x** (not 11 — must match the ASP.NET Core 10 shared framework in the Functions worker); MailKit 5 (`SendAsync(new SendRequest(msg))`); Eleventy 3.1.8.
+- Pinned versions: Microsoft.Extensions.* **10.0.x** (not 11 — must match the ASP.NET Core 10 shared framework in the Functions worker); `Microsoft.Bcl.Cryptography` is referenced directly only to lift the vulnerable version MailKit brings in; MailKit 5 (`SendAsync(new SendRequest(msg))`). Check with `dotnet list package --vulnerable --include-transitive`; Eleventy 3.1.8.
 
 ## Infrastructure (as of 2026-12-21)
 **Two environments** (split 2026-12-21). The original site became **Dev** because it holds test data and sandbox settings; **Live** was created clean. Azure can't rename resources, so Dev keeps the unsuffixed names.
@@ -140,3 +140,4 @@ Entries before 2026-12-21 that say "live" mean the original site, which is now *
 - 2026-12-21 — Added Derby (Derby Moor Spencer Academy, Thursdays 7pm Beginners, from 2027-02-04) to the **Dev** tables. Live has no places yet.
 - 2026-12-21 — Live is hidden from search engines (`noindex`) until the GitHub variable `LIVE_LAUNCHED` is `true`. `.azurite/` git-ignored.
 - 2026-12-21 — Client update, second part: new SEN, care home and school workshop photos (consent pending, see above), company, charity and news logos, Instagram reels on Charity, care home press link, shop prices.
+- 2026-12-21 — Security updates: `Microsoft.Extensions.*` 10.0.15 → 10.0.16 and `Microsoft.Bcl.Cryptography` 10.0.2 → 10.0.16. No known vulnerable packages left.
