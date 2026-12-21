@@ -88,13 +88,12 @@ function venueDialog(v) {
     ${field("Venue name", `<input name="name" required value="${esc(v.name)}">`)}
     <div class="form__row">${field("Address", `<input name="address" value="${esc(v.address)}">`)}${field("Postcode", `<input name="postcode" value="${esc(v.postcode)}">`)}</div>
     ${field("Map link (optional)", `<input name="mapUrl" type="url" value="${esc(v.mapUrl || "")}" placeholder="https://maps.google.com/…">`)}
-    <div class="form__row">${field("Classes start on (optional)", `<input name="startsOn" type="date" value="${esc(v.startsOn || "")}">`, "For a new place that hasn't launched yet.")}
-      ${field("Order on site", `<input name="sortOrder" type="number" min="0" value="${esc(v.sortOrder)}">`)}</div>
+    <div class="form__row">${field("Classes start on (optional)", `<input name="startsOn" type="date" value="${esc(v.startsOn || "")}">`, "For a new place that hasn't launched yet.")}</div>
     <label class="check"><input type="checkbox" name="isActive" ${v.isActive ? "checked" : ""}> Show on website and allow bookings</label>`,
     async (form) => {
       const f = form.elements;
       const body = { city: f.city.value, slug: f.slug?.value, name: f.name.value, address: f.address.value, postcode: f.postcode.value,
-        mapUrl: f.mapUrl.value, startsOn: f.startsOn.value || null, sortOrder: Number(f.sortOrder.value || 0), isActive: f.isActive.checked };
+        mapUrl: f.mapUrl.value, startsOn: f.startsOn.value || null, sortOrder: v.sortOrder, isActive: f.isActive.checked };
       if (isNew) await api("manage/venues", { method: "POST", body });
       else await api(`manage/venues/${encodeURIComponent(v.slug)}`, { method: "PUT", body });
       await loadPlaces();

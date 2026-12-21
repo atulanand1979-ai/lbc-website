@@ -13,8 +13,9 @@ const time = (hhmm) => {
 
 function render(v) {
   const days = [...new Set(v.classes.map((c) => c.dayOfWeek))].sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b));
-  const soon = v.startsOn && new Date(v.startsOn) > new Date()
-    ? `<span class="venue-card__soon">Starting ${esc(new Date(v.startsOn).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }))}</span>` : "";
+  const isSoon = v.startsOn && new Date(v.startsOn) > new Date();
+  const soon = isSoon
+    ? `<span class="venue-card__soon">Coming soon in ${esc(new Date(v.startsOn).toLocaleDateString("en-GB", { month: "long" }))}</span>` : "";
   const classes = v.classes.map((c) => `<li>${esc(c.level)}: ${time(c.startTime)} – ${time(c.endTime)}</li>`).join("");
   const map = v.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${v.address}, ${v.postcode}`)}`;
   return `<article class="venue-card" id="${esc(v.slug)}">
@@ -24,7 +25,7 @@ function render(v) {
     <ul class="venue-card__classes">${classes || "<li>Class times coming soon</li>"}</ul>
     <p class="venue-card__address">${esc(v.name)}<br>${esc(v.address)}, ${esc(v.postcode)}</p>
     <div class="btn-row">
-      <a class="btn btn--yellow-outline btn--small" href="/book/?venue=${encodeURIComponent(v.slug)}">Book a class</a>
+      <a class="btn btn--yellow-outline btn--small" href="/book/?venue=${encodeURIComponent(v.slug)}">${isSoon ? "Register now" : "Book a class"}</a>
       <a class="btn btn--small" href="${esc(map)}" target="_blank" rel="noopener">Map</a>
       ${instagram[v.slug] ? `<a class="btn btn--small" href="${esc(instagram[v.slug])}" target="_blank" rel="noopener">Instagram</a>` : ""}
     </div>

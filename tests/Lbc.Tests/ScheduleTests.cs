@@ -79,4 +79,18 @@ public class ScheduleTests
         Assert.Equal("2026-12-01", dates[0].Date); // today, before 7pm
         Assert.All(dates, d => Assert.Equal(DayOfWeek.Tuesday, DateOnly.Parse(d.Date).DayOfWeek));
     }
+
+    [Fact]
+    public async Task Places_are_listed_a_to_z_and_derby_opens_in_february()
+    {
+        var app = new TestApp();
+        await new SeedService(app.Venues, app.Classes).SeedIfEmptyAsync();
+
+        var places = await app.Catalog.GetVenuesAsync(includeInactive: false);
+        Assert.Equal(["Bedford", "Coventry", "Derby", "Kettering", "Leicester", "Northampton", "Nottingham", "Wolverhampton"], places.Select(p => p.City));
+
+        var derby = places.Single(p => p.Slug == "derby");
+        var dates = await app.Catalog.GetUpcomingDatesAsync("derby", derby.Classes.Single().Id);
+        Assert.Equal("2027-02-04", dates[0].Date);
+    }
 }

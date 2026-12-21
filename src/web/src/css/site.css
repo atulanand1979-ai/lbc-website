@@ -39,6 +39,7 @@ a:hover { opacity: .85; }
 
 /* ---------- Header ---------- */
 .site-header { background: var(--black); position: sticky; top: 0; z-index: 20; border-bottom: 1px solid #2A2A2A; }
+.env-banner { background: #C62828; color: #fff; font-size: 13px; font-weight: 700; text-align: center; padding: 4px 12px; }
 .topbar { background: var(--yellow); color: var(--black); font-size: 14px; font-weight: 700; }
 .topbar__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-top: 8px; padding-bottom: 8px; }
 .topbar a { color: var(--black); text-decoration: none; }
@@ -63,8 +64,7 @@ a:hover { opacity: .85; }
 @media (max-width: 1180px) {
   .nav-toggle { display: block; margin-left: auto; }
   .masthead { flex-wrap: wrap; }
-  .masthead__cta { display: none; }
-  .main-nav { display: none; flex-direction: column; align-items: stretch; width: 100%; gap: 0; padding-bottom: 8px; }
+  .main-nav { order: 1; display: none; flex-direction: column; align-items: stretch; width: 100%; gap: 0; padding-bottom: 8px; }
   .main-nav.is-open { display: flex; }
   .main-nav a { border-bottom: 1px solid #2A2A2A; padding: 14px 4px; }
   .main-nav a[aria-current="page"] { border-bottom-color: #2A2A2A; }
@@ -133,6 +133,7 @@ h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.05; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
 .stat { display: flex; flex-direction: column; gap: 4px; }
 .stat__value { font-family: var(--display); font-size: clamp(44px, 6vw, 64px); line-height: 1; }
+[data-count-up] { display: inline-block; font-variant-numeric: tabular-nums; }
 .stat__label { font-size: 16px; font-weight: 700; color: var(--ink-2); }
 
 /* ---------- Layout helpers ---------- */
@@ -177,6 +178,7 @@ h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.05; }
 .price-card__per { font-size: 15px; font-weight: 700; }
 .price-card .checklist { flex: 1; font-size: 15px; }
 .price-card .btn { width: 100%; }
+#membership-terms { scroll-margin-top: 160px; }
 
 /* ---------- Locations ---------- */
 .venue-card { background: var(--white); border: 2px solid var(--black); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 140px; }
@@ -288,6 +290,7 @@ dialog::backdrop { background: rgb(11 11 11 / .6); }
   .brand__name { font-size: 19px; }
   .brand__sub { font-size: 11px; }
   .nav-toggle { width: 46px; height: 44px; }
+  .masthead .masthead__cta { display: none; } /* no room beside the logo; Sign Up is in the menu */
 
   /* Type */
   input, select, textarea { font-size: 16px; } /* 16px stops iOS zooming in on focus */

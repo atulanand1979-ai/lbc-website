@@ -15,13 +15,15 @@ Context for anyone (human or Claude) picking this project up. How-to-run and the
 7. One-off data scripts go in the session scratchpad, not the repo. Pattern that works: a .NET file-based app (`dotnet run x.cs`) with `#:project ...\Lbc.Infrastructure.csproj`, `#:package Microsoft.Extensions.*@10.0.15`, `#:property PublishAot=false`, connection string from env var, calling `ScheduleAdminService`/repositories so rows match the app's shape.
 
 ## The project
-Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekly classes in 7 English cities (Leicester, Bedford, Northampton, Kettering, Nottingham, Coventry, Wolverhampton), workshops, event performances). Built by a senior .NET developer for the client. Inputs from the client:
+Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekly classes in 8 English cities (Bedford, Coventry, Derby from 4 February 2027, Kettering, Leicester, Northampton, Nottingham, Wolverhampton), workshops, event performances). Built by a senior .NET developer for the client. Inputs from the client:
 - Design template: Claude Design canvas `https://claude.ai/artifact/L9Ei5yU96vLyYANu5Youkp` (9 boards: Home, Workshops, Locations, Sign Up, Book Us, Charity, Reviews, Shop, Contact). Yellow `#FFD400` / black `#0B0B0B`, Anton (display) + Inter (body). Recreated as classes in `src/web/src/css/site.css`.
 - Content document `wesbite content page.docx` (page copy, venues, prices, artists, "trusted by", charities, press links). Copy has been transcribed into the `.njk` pages.
+- Change request `08122026 UPDATE.docx` (17 pages, worked through one item at a time; progress under "Client update December 2026").
 
 ## Agreed business rules (from the client via the developer)
 - **Pay As You Go £7.50:** customer chooses place → weekly class → date and is **booked straight away — no online payment; they pay at the class** (status `PayAtClass`; developer's change 2026-11-22, client to confirm and say how the teacher takes payment). Booking for a specific class; **no capacity limits**; one booking per email per class date. Guest booking (name, email, phone); confirmation email (sent immediately) says "pay at the class" and includes a "create your account" link. The old pay-online PAYG path (`Pending`→`Paid` via `OneOffPaid` webhook) is still in `PaymentEventProcessor` but nothing starts it.
 - **Memberships (monthly):** Bronze £25 = unlimited Beginners in **one chosen city** (home venue); Silver £35 = unlimited Beginners, all cities; Gold £45 = Beginners + advanced, all cities, plus perks.
+  - Perks shown on Sign Up (client, December 2026): Bronze and Silver go on the Super 12 list for the end-of-year competition (subject to ticket purchase, 6 months' membership); Silver also gets one party ticket reserved in their name; Gold gets a free VIP party seat (on Gold by June 2027, 6 months' membership, one seat). Gold's "preferential base rates" perk was removed. Terms are in `#membership-terms` on Sign Up; the June 2027 date needs updating each year. The system doesn't check any of this.
 - **Members never book.** They turn up; the teacher checks names. The system does **not** enforce tier/city eligibility.
 - **Admin** manages places and weekly schedules ("every Monday 7pm"), skip dates (bank holidays), sees the class register (confirmed PAYG with "Collect £7.50" for pay-at-class + eligible members), changes a Bronze member's home city, cancels memberships, reads enquiries. Admin does all member operations.
 - Member account area: current membership + upcoming/past PAYG bookings. **No self-service cancel/upgrade** (maybe later; cancellation rules still undecided). No sign-up form: an account exists once someone books or joins (password set from the emailed link or "Forgotten password?"). Way in: "My account" in the yellow top bar on wider screens (desktop nav has no room); the hamburger menu and footer also link it. On phones (≤720px) the yellow top bar is hidden: My account, phone and email are at the bottom of the hamburger menu and in the footer.
@@ -40,9 +42,10 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - **Admin gets every email** (developer's request 2026-12-01): enquiries go to `Site__AdminEmail`, and for every booking, membership started and payment failed the admin gets its own notice (`EmailMessage.AdminCopySubject`/`AdminCopyHtml`, built in `EmailTemplates` with `AdminNotice`, sent by `SmtpEmailSender` after the customer's mail, reply-to the customer). Subjects like `New booking: <name>, <class>, <date>`, `New Bronze member: <name>`, `Payment failed: <name> (Bronze membership)`; bodies give the customer's details and what to do next. Notices leave out the "create your account" link, and password reset/set-up emails are **not** copied, so the admin inbox can't be used to sign in as a customer. The admin address stays an app setting (`Site__AdminEmail`), not editable in the admin area (developer's choice).
 - **Frontend: plain HTML/CSS + vanilla JS modules, Eleventy only for the shared header/footer layout.** No SPA framework (SEO, simplicity). Developer chose this over Blazor/Astro.
 - Admin API routes are under `/api/manage/*` because Azure Functions reserves `/admin`.
-- Venues/classes live in Table Storage; `_data/venues.json` is only a build-time fallback for SEO on the Locations page and is replaced at runtime by `/api/venues`.
+- Venues/classes live in Table Storage; `_data/venues.json` is only a build-time fallback for SEO on the Locations page and is replaced at runtime by `/api/venues`. Places are always listed A to Z by city (`CatalogService`; `SortOrder` is only a tie-break and is no longer editable in admin). A place whose `StartsOn` is in the future shows "Coming soon in <month>" and "Register now" on Locations, and can be booked from that date.
+- Numbers that count up: add `data-count-up` to an element whose text holds the final number (`js/site.js`; skipped for reduced motion).
 - Social links (footer) and each city's Instagram account (button on the Locations cards, also used by `js/locations.js`) live in `_data/site.json` (`social`, `instagram`). Prices charged come from config (`Pricing__*`); prices shown in page copy are text and must be kept in step manually.
-- First admin: `POST /api/manage/bootstrap` with header `x-bootstrap-key` = `ADMIN_BOOTSTRAP_KEY`; returns `setPasswordUrl` (needed because email is log-only at first). Refuses once an admin exists. Then `/admin/` → "Load the 7 places" seeds venues from `SeedService`.
+- First admin: `POST /api/manage/bootstrap` with header `x-bootstrap-key` = `ADMIN_BOOTSTRAP_KEY`; returns `setPasswordUrl` (needed because email is log-only at first). Refuses once an admin exists. Then `/admin/` → "Load the 8 places" seeds venues from `SeedService`.
 
 ## Code map
 - `src/Lbc.Core` — entities, services (`CheckoutService`, `PaymentEventProcessor`, `AccountService`, `ScheduleAdminService`, `MemberAdminService`, `CatalogService`, `ScheduleCalculator`), interfaces.
@@ -79,17 +82,26 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 ## Status / next steps
 0. **Live environment:** Azure resources and settings created 2026-12-21. Still to do: add the GitHub secret `AZURE_STATIC_WEB_APPS_API_TOKEN_LIVE`, first Live deploy, bootstrap the admin, load the places (needs approval), then the go-live items below. Items 1 to 3 describe **Dev**; go-live changes in 3 to 7 apply to **Live**.
 1. ✅ Deployed (site + API + Table Storage working). Admin account created (developer's gmail) via bootstrap; `ADMIN_BOOTSTRAP_KEY` can now be deleted.
-2. ✅ Dev places: **all 7** (Leicester, Bedford, Kettering, Northampton, Nottingham, Coventry, Wolverhampton) with their weekly classes from `SeedService`. Add or change places via Admin → Places (the "Load the 7 places" button is a no-op once any place exists). Next: smoke-test PAYG (pay at class).
+2. Dev places: 7 of 8 loaded, **Derby still to add** (Derby Moor Spencer Academy, Moorway Lane, Littleover, DE23 2FS; Thursday 7pm to 8pm Beginners; starts 2027-02-04). Loaded: (Leicester, Bedford, Kettering, Northampton, Nottingham, Coventry, Wolverhampton) with their weekly classes from `SeedService`. Add or change places via Admin → Places (the "Load the 8 places" button is a no-op once any place exists). Next: smoke-test PAYG (pay at class).
 3. Payments: GoCardless integrated in code; Dev SWA switched to the developer's GoCardless **sandbox** (2026-12-01). Developer also has team access to the client's live GoCardless account. Sandbox done so far: Gold join + payment confirmed ✅, Bronze join + payment failed ✅. Still to test: admin cancel, mandate cancelled (scenario simulators need `mandate_activated` first). Then switch to live credentials (live-settings approval needed). Blocks go-live.
 4. Email: sending from a dedicated Gmail for testing, all redirected to the developer and asm40200@gmail.com. Before go-live: decide the final mailbox (client's own or the Gmail), remove `Smtp__RedirectAllTo`, set `Site__AdminEmail` to the client's inbox. No way yet to add more admins (bootstrap only works once) — needs a script or an admin-area feature.
 5. Custom domain (client currently uses leicesterbhangraclasses.co.uk) → update `Site__BaseUrl`.
 6. Privacy policy, cookie notice, terms (UK GDPR); confirm VAT status.
 7. Cloudflare Turnstile keys for form anti-spam — more important now PAYG bookings need no payment.
 
+## Client update December 2026 (`08122026 UPDATE.docx`)
+- **Done:** 8 cities wording; Locations A to Z with Derby "coming soon"; charity total (£110k+ on Home, £112,483.14 on Charity, counting up); membership perks and terms; Reviews "Music videos" title and text.
+- **To do:** SEN, care home and school workshop photos; Northants Telegraph link and Barchester logo on the care home card; Instagram reels on Charity (2 hike, 3 dinner and dance); shop prices (T-shirt £15, personalised T-shirt £20, jumper £25, hoodie £30); company, charity and news logos.
+- **Waiting on the client:** "group tigers" photo for a full-width dark Home hero; the 8 city logos; teachers' names and photos for Locations.
+
 ## Copy style
 - **No em dashes (—) in anything visible** (pages, page descriptions, JS messages, emails, API errors): developer's request 2026-11-22. Use a full stop, comma, colon or brackets; `-` for empty table cells. Quote front-matter `description:` values that contain `: `. Save source files as UTF-8 (the email templates once had garbled `â€”` from a bad encoding).
 
 ## Content the client must confirm
+- Derby venue, day and start date (taken from the original content document) and its Instagram link; whether Bronze members may choose Derby (and start paying) before February.
+- Charity total: the document gives £112,483.14, "over 110k" and "£118".
+- Whether Gold also gets Super 12; whether Silver's party ticket is free and needs 6 months' membership.
+- Consent for the children in the SEN and school photos, and permission for the care home photo and company logos, before publishing them.
 - Hike amount for Khalsa Aid (doc says "AMAN ADD THE AMOUNT HERE") — placeholder on Charity page.
 - Gold copy says "advanced" but timetable says "Intermediate".
 - Names tidied from the doc: "Coppa Feel"/"Copper Feel" → "CoppaFeel!", "Leicester council" → "Leicester City Council", DWP name, Coventry neonatal ward → "UHCW Neonatal Ward".
@@ -122,3 +134,4 @@ Entries before 2026-12-21 that say "live" mean the original site, which is now *
 - 2026-12-04 — `Smtp__RedirectAllTo` accepts a list of addresses (comma or semicolon separated).
 - 2026-12-04 — Live `Smtp__RedirectAllTo` now also sends every email to asm40200@gmail.com (password links included).
 - 2026-12-21 — Split into Dev (the original `swa-lbc`) and a new, clean Live (`rg-lbc-live`: `swa-lbc-live`, `stlbclivewyw9ce`) with payments off and email still redirected. Workflow: push to `main` deploys Dev, manual run with target `live` deploys Live. DEV banner and `noindex` on non-live builds.
+- 2026-12-21 — Client update, first part: 8 cities with Derby (coming soon), places A to Z, charity totals that count up, new membership perks and terms, "Music videos" section on Reviews. Fixed the "Join a Class" button wrapping to a second header line on phones (now hidden there; Sign Up is in the menu) and the "Nirmal Sidhu" spelling.

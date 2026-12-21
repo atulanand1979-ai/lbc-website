@@ -34,7 +34,7 @@ public sealed class CatalogService(
         var byVenue = (await classes.GetAllAsync(ct)).ToLookup(c => c.VenueSlug);
         return allVenues
             .Where(v => includeInactive || v.IsActive)
-            .OrderBy(v => v.SortOrder).ThenBy(v => v.City)
+            .OrderBy(v => v.City, StringComparer.OrdinalIgnoreCase).ThenBy(v => v.SortOrder)
             .Select(v => ToDto(v, byVenue[v.Slug].Where(c => includeInactive || c.IsActive)))
             .ToList();
     }

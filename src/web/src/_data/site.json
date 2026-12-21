@@ -1,7 +1,7 @@
 {
   "name": "Leicester Bhangra Classes",
   "tagline": "Building Confidence. Creating Community. Celebrating Culture.",
-  "strapline": "Britain's largest Bhangra school · 7 cities · Est. 2015",
+  "strapline": "Britain's largest Bhangra school · 8 cities · Est. 2015",
   "phone": "0116 309 0069",
   "phoneHref": "tel:01163090069",
   "email": "info@leicesterbhangraclasses.co.uk",
@@ -23,7 +23,7 @@
     { "label": "Facebook", "url": "", "todo": "ADD FACEBOOK LINK" },
     { "label": "TikTok", "url": "https://www.tiktok.com/@bhangraclasses" }
   ],
-  "cities": ["Leicester", "Kettering", "Coventry", "Bedford", "Nottingham", "Wolverhampton", "Northampton"],
+  "cities": ["Bedford", "Coventry", "Derby", "Kettering", "Leicester", "Northampton", "Nottingham", "Wolverhampton"],
   "instagram": {
     "leicester": "https://www.instagram.com/leicester_bhangra_classes",
     "bedford": "https://www.instagram.com/bedford_bhangra_classes",
