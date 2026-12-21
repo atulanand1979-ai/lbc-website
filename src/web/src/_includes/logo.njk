@@ -1,0 +1,7 @@
+{#- Logos from /img/logos, listed in _data/logos.json. An entry without "logo" is shown as text. -#}
+{% macro logo(o) -%}
+{% if o.logo %}<img class="logo" src="/img/logos/{{ o.logo }}.webp" width="{{ o.w }}" height="{{ o.h }}" alt="{{ o.name }}" loading="lazy" decoding="async">{% else %}{{ o.name }}{% endif %}
+{%- endmacro %}
+{% macro logoWall(items) -%}
+<ul class="logo-wall">{% for o in items %}<li>{{ logo(o) }}</li>{% endfor %}</ul>
+{%- endmacro %}

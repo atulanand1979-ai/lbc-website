@@ -53,6 +53,7 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - `src/api/Lbc.Api` — thin HTTP functions; `Http/ApiHost.cs` does JSON parsing, error mapping and cookie auth.
 - `src/web` — Eleventy: `src/*.njk` pages, `src/js/*.js`, `src/css/site.css`, `src/staticwebapp.config.json` (CSP, headers, apiRuntime). Phone sizes live in the `@media (max-width: 720px)` block at the end of `site.css` (smaller type and spacing, 2-per-row stats and choice tiles; form inputs stay 16px so iOS doesn't zoom). `book.js` scrolls each newly shown step into view (`reveal()`).
 - Photos: `src/web/src/img/photos/<name>-<width>.webp` (+ one `.jpg` fallback at the small width), inserted with the `photo(name, alt, kind, position)` macro from `src/_includes/photo.njk` (`{% from "photo.njk" import photo %}`). `card` = 600/1000 wide, cropped 4:3; `tall` = 800/1200, cropped 4:5; the Home hero is written out by hand (800/1400, 4:3). To add one: resize with Pillow (apply EXIF rotation, then save without EXIF so no GPS data ships), WebP quality ~76.
+- Logos: `src/web/src/img/logos/<key>.webp`, listed in `_data/logos.json` (`companies`, `moreOrganisations`, `charities`, `press`) and shown with `logo` / `logoWall` from `_includes/logo.njk`. An entry without `logo` shows as text; to add one, save a trimmed WebP (about 400px wide) and add `logo`, `w`, `h`.
 - `tests/Lbc.Tests` — xUnit with in-memory fakes (`Fakes.cs`); run `dotnet test`.
 - Pinned versions: Microsoft.Extensions.* **10.0.x** (not 11 — must match the ASP.NET Core 10 shared framework in the Functions worker); MailKit 5 (`SendAsync(new SendRequest(msg))`); Eleventy 3.1.8.
 
@@ -90,9 +91,9 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 7. Cloudflare Turnstile keys for form anti-spam — more important now PAYG bookings need no payment.
 
 ## Client update December 2026 (`08122026 UPDATE.docx`)
-- **Done:** 8 cities wording; Locations A to Z with Derby "coming soon"; charity total (£110k+ on Home, £112,483.14 on Charity, counting up); membership perks and terms; Reviews "Music videos" title and text.
-- **To do:** SEN, care home and school workshop photos; Northants Telegraph link and Barchester logo on the care home card; Instagram reels on Charity (2 hike, 3 dinner and dance); shop prices (T-shirt £15, personalised T-shirt £20, jumper £25, hoodie £30); company, charity and news logos.
-- **Waiting on the client:** "group tigers" photo for a full-width dark Home hero; the 8 city logos; teachers' names and photos for Locations.
+- **Done:** 8 cities wording; Locations A to Z with Derby "coming soon"; charity total (£110k+ on Home, £112,483.14 on Charity, counting up); membership perks and terms; Reviews "Music videos" title and text; SEN, care home and school workshop photos; Northants Telegraph link with Barchester logo on the care home card; company logos (Workshops and Book Us), 17 of 30 charity logos, news logos; Instagram reel buttons on Charity; shop prices (still "coming soon", no ordering).
+- **To do:** logos for 13 charities still shown as text (Charity Link, Zinthiya, Cransley Hospice, Movember, UHCW, Falcon, Red Nose Day, Home-Start, Faces; and Apanapan, Menphess, Open Kitchen, Ramadan Food Parcel Appeal, which need identifying).
+- **Waiting on the client:** "group tigers" photo for a full-width dark Home hero; the 8 city logos; teachers' names and photos for Locations; shop product photos.
 
 ## Copy style
 - **No em dashes (—) in anything visible** (pages, page descriptions, JS messages, emails, API errors): developer's request 2026-11-22. Use a full stop, comma, colon or brackets; `-` for empty table cells. Quote front-matter `description:` values that contain `: `. Save source files as UTF-8 (the email templates once had garbled `â€”` from a bad encoding).
@@ -101,12 +102,13 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - Derby venue, day and start date (taken from the original content document) and its Instagram link; whether Bronze members may choose Derby (and start paying) before February.
 - Charity total: the document gives £112,483.14, "over 110k" and "£118".
 - Whether Gold also gets Super 12; whether Silver's party ticket is free and needs 6 months' membership.
-- Consent for the children in the SEN and school photos, and permission for the care home photo and company logos, before publishing them.
+- ⚠️ **Consent not yet confirmed** for the children in the SEN and school workshop photos, nor permission for the care home photo (may belong to the newspaper; only 640px wide) and the logos. They went to **Dev** on 2026-12-21 at the developer's decision while the client is asked. **Do not deploy them to Live until confirmed.** The previous photos are in git history (`fc77186`).
+- "Washing Machine" taken to be The Washing Machine Project, "BNI" the business network; "Experience" and "Caterpillars Limited" corrected to Experian and Caterpillar from the client's logo sheet.
 - Hike amount for Khalsa Aid (doc says "AMAN ADD THE AMOUNT HERE") — placeholder on Charity page.
 - Gold copy says "advanced" but timetable says "Intermediate".
 - Names tidied from the doc: "Coppa Feel"/"Copper Feel" → "CoppaFeel!", "Leicester council" → "Leicester City Council", DWP name, Coventry neonatal ward → "UHCW Neonatal Ward".
 - Photos are from the client's iCloud album (chosen by Claude, 2026-11-22; SEN and Care home workshop photos added 2026-12-01). Still to confirm: a real photo of founder Aman (the Home "who we are" photo is a generic teacher shot); the Dinner and Dance photo carries a "Riks Imaging" watermark and the Music Video one has event logos (check permission); consent from people shown, especially children.
-- Placeholders: shop photos, brand logos, student reviews, Facebook link, shop products, YouTube titles.
+- Placeholders: shop photos, student reviews, Facebook link, YouTube titles.
 
 ## Local development notes
 - Run steps are in `README.md` (Azurite + `func start` + `npm run watch` + `swa start`).
@@ -137,3 +139,4 @@ Entries before 2026-12-21 that say "live" mean the original site, which is now *
 - 2026-12-21 — Client update, first part: 8 cities with Derby (coming soon), places A to Z, charity totals that count up, new membership perks and terms, "Music videos" section on Reviews. Fixed the "Join a Class" button wrapping to a second header line on phones (now hidden there; Sign Up is in the menu) and the "Nirmal Sidhu" spelling.
 - 2026-12-21 — Added Derby (Derby Moor Spencer Academy, Thursdays 7pm Beginners, from 2027-02-04) to the **Dev** tables. Live has no places yet.
 - 2026-12-21 — Live is hidden from search engines (`noindex`) until the GitHub variable `LIVE_LAUNCHED` is `true`. `.azurite/` git-ignored.
+- 2026-12-21 — Client update, second part: new SEN, care home and school workshop photos (consent pending, see above), company, charity and news logos, Instagram reels on Charity, care home press link, shop prices.

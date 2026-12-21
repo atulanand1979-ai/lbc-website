@@ -5,6 +5,7 @@ permalink: /charity/
 description: Our annual charity hike, end-of-year Dinner and Dance, and the charities Leicester Bhangra Classes has supported, raising £112,483.14.
 ---
 {% from "photo.njk" import photo %}
+{% from "logo.njk" import logo, logoWall %}
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Charity work</span>
@@ -20,12 +21,14 @@ description: Our annual charity hike, end-of-year Dinner and Dance, and the char
       <h2>Annual Hike</h2>
       {# CLIENT TO CONFIRM: amount raised for Khalsa Aid ("AMAN ADD THE AMOUNT HERE" in the content document). #}
       <p>Every year we do a hike for a charity. Last year we worked with Khalsa Aid and raised <b>[AMOUNT TO BE CONFIRMED]</b>.</p>
+      <div class="btn-row"><a class="btn btn--small" href="https://www.instagram.com/reel/DKrwapVNuwl/" target="_blank" rel="noopener">Hike video 1</a><a class="btn btn--small" href="https://www.instagram.com/reel/Db1hOowIJ-3/" target="_blank" rel="noopener">Hike video 2</a></div>
     </article>
     <article class="card card--feature" id="dinner-and-dance">
       {{ photo("charity-dinner-dance", "A packed dance floor at the LBC Dinner and Dance") }}
       <h2>Dinner and Dance</h2>
       <p>Our end of year party is the highlight of our year, where teachers and students come together to enjoy the night. Tickets for this get sold within 15 minutes of release time, so you have to be fast!</p>
       <p class="card__perfect">Gold members get an automatic seat reservation, and Silver members get one ticket reserved in their name. <a href="/signup/#membership-terms">Terms apply</a>. <a href="/signup/#classes">See memberships</a></p>
+      <div class="btn-row"><a class="btn btn--small" href="https://www.instagram.com/reel/DUQinMUCMHY/" target="_blank" rel="noopener">Party video 1</a><a class="btn btn--small" href="https://www.instagram.com/reel/DUwFd4qCACX/" target="_blank" rel="noopener">Party video 2</a><a class="btn btn--small" href="https://www.instagram.com/reel/DEqJivDsdoF/" target="_blank" rel="noopener">Party video 3</a></div>
     </article>
   </div>
 </section>
@@ -33,8 +36,6 @@ description: Our annual charity hike, end-of-year Dinner and Dance, and the char
 <section class="section section--cream" id="charities">
   <div class="container section__inner">
     <div class="section__head"><span class="eyebrow">Charities</span><h2>Charities we've worked with over the years</h2></div>
-    <ul class="logo-wall">
-      {% for c in ["Khalsa Aid", "The Bridge Charity", "Alex Wish", "Charity Link", "Lamp Charity", "Zinthiya Charity", "BNI", "Apanapan", "Royal Papworth Hospital", "Menphess", "Midlands Langar Seva", "Accommodation Concern", "Cancer Research", "Cransley Hospice", "Open Kitchen", "Muslim Hands", "Washing Machine", "CoppaFeel!", "Movember", "UHCW Neonatal Ward", "Falcon", "Mind", "Red Nose Day", "Home-Start", "Cardiac Risk in the Young (CRY)", "Faces", "Hope Against Cancer", "Ramadan Food Parcel Appeal", "The Haven Wolverhampton", "Alzheimer's Society"] %}<li>{{ c }}</li>{% endfor %}
-    </ul>
+    {{ logoWall(logos.charities) }}
   </div>
 </section>

@@ -6,6 +6,7 @@ description: Book Bhangra dancers for weddings, Jaggo celebrations, corporate ev
 scripts: ["/js/enquiry.js"]
 ---
 {% from "photo.njk" import photo %}
+{% from "logo.njk" import logo, logoWall %}
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Book us</span>
@@ -50,10 +51,7 @@ scripts: ["/js/enquiry.js"]
 <section class="section section--cream">
   <div class="container section__inner">
     <div class="section__head"><span class="eyebrow">Trusted by</span><h2>Brands, schools &amp; organisations we've worked with</h2></div>
-    <ul class="logo-wall">
-      {% for o in ["BBC", "Sky", "BBC Radio Leicester", "BBC Asian Network", "John Lewis", "Commonwealth Games", "The Apprentice", "Caterpillars Limited", "Parmar Collection", "The Grand Hotel", "University of Leicester", "Fosse Park", "Warwick University", "Wicksteed Park", "Very", "Experience", "Aldi", "RS Components UK", "Coventry County", "Loughborough University", "Leicester City Council", "Marriott", "Feast India", "Lion Hearts Trust", "Avanti Fields School", "Barchester", "Braunstone Community Primary School", "Department for Work and Pensions"] %}<li>{{ o }}</li>{% endfor %}
-    </ul>
-    <p class="small muted">Logos to be added once supplied.</p>
+    {{ logoWall(logos.companies.concat(logos.moreOrganisations)) }}
   </div>
 </section>
 

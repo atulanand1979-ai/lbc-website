@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: Bhangra Shop
 permalink: /shop/
-description: Official Leicester Bhangra Classes merchandise.
+description: "Official Leicester Bhangra Classes merchandise: T-shirts from £15, personalised jumpers £25 and hoodies £30."
 ---
 <section class="page-hero">
   <div class="container page-hero__inner">
@@ -17,8 +17,13 @@ description: Official Leicester Bhangra Classes merchandise.
   <div class="container section__inner">
     <div class="section__head"><span class="eyebrow">Official merchandise</span><h2>Coming soon</h2></div>
     <div class="grid grid--narrow">
-      {% for i in [1, 2, 3, 4] %}
-      <div class="card"><div class="ph ph--light ph--card">Photo: LBC merch item</div><b>[PRODUCT NAME]</b><span class="muted">£[PRICE]</span></div>
+      {% for p in [
+        ["T-shirt", "£15", ""],
+        ["Personalised T-shirt", "£20", "Tell us the name you want on the back"],
+        ["Personalised jumper", "£25", ""],
+        ["Personalised hoodie", "£30", ""]
+      ] %}
+      <div class="card"><div class="ph ph--light ph--card">Photo coming soon</div><b>{{ p[0] }}</b><span class="shop-price">{{ p[1] }}</span>{% if p[2] %}<span class="muted small">{{ p[2] }}</span>{% endif %}</div>
       {% endfor %}
     </div>
     <p class="alert alert--info">Gold members get free personalised merchandise once a year and access to exclusive merchandise.</p>

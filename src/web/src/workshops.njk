@@ -6,6 +6,7 @@ description: Bhangra workshops for workplaces, SEN schools, care homes and schoo
 scripts: ["/js/enquiry.js"]
 ---
 {% from "photo.njk" import photo %}
+{% from "logo.njk" import logo, logoWall %}
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Workshops</span>
@@ -24,23 +25,34 @@ scripts: ["/js/enquiry.js"]
       <p class="card__perfect"><b>Perfect for:</b> Team-building days, staff events, wellbeing sessions and corporate celebrations.</p>
     </article>
     <article class="card card--feature" id="sen">
-      {{ photo("workshop-sen", "A smiling LBC teacher leading a Bhangra class, arms raised", "card", "center 20%") }}
+      {{ photo("workshop-sen", "Children following a Bhangra routine together in a sports hall") }}
       <h2>SEN Workshops</h2>
       <p>Our SEN Bhangra workshops provide a welcoming, inclusive and supportive environment where everyone can enjoy the joy of movement. Sessions can be adapted to suit different abilities, communication styles and sensory needs, allowing participants to take part in a way that feels comfortable for them. Through music, rhythm and simple dance movements, we encourage self-expression, confidence, creativity and connection.</p>
       <p class="card__perfect"><b>Perfect for:</b> Special educational needs schools, specialist provisions, support groups and inclusive community events.</p>
     </article>
     <article class="card card--feature" id="care-home">
-      {{ photo("workshop-care-home", "Women in traditional Punjabi suits with an LBC teacher", "card", "center 45%") }}
+      {{ photo("workshop-care-home", "An LBC teacher and care home staff in traditional dress, holding Bhangra props") }}
       <h2>Care Home Workshops</h2>
       <p>Bring music, movement and smiles to your care home with our enjoyable Bhangra sessions. Designed to encourage participation at a comfortable pace, our workshops can include gentle movements, clapping, rhythm and opportunities to experience Punjabi culture. Activities can be adapted for seated or standing participation, helping residents enjoy a lively, social and memorable experience together.</p>
       <p class="card__perfect"><b>Perfect for:</b> Care homes, residential homes, day centres and community groups supporting older adults.</p>
+      <a class="card-press" href="https://www.northantstelegraph.co.uk/your-world/bhangra-beats-for-elm-bank-care-home-residents-as-they-celebrate-culture-and-diversity-day-8653925" target="_blank" rel="noopener">
+        {{ logo(logos.companies | selectattr("logo") | last) }}
+        <span>In the news: Bhangra beats for Elm Bank care home residents <span class="link-card__more">Read article →</span></span>
+      </a>
     </article>
     <article class="card card--feature" id="school">
-      {{ photo("workshop-school", "LBC teachers in a school hall") }}
+      {{ photo("workshop-school", "Pupils with colourful Punjabi umbrellas and garlands after a Bhangra workshop") }}
       <h2>School Workshops</h2>
       <p>Make learning active, exciting and memorable with our school Bhangra workshops! Pupils can discover the vibrant traditions of Punjabi dance while developing coordination, rhythm, creativity and teamwork. Our sessions encourage children to express themselves, celebrate cultural diversity and learn about different traditions in an engaging, hands-on environment. Workshops can be adapted to suit different age groups and school events.</p>
       <p class="card__perfect"><b>Perfect for:</b> Primary and secondary schools, cultural diversity days, enrichment activities, PE lessons and school celebrations.</p>
     </article>
+  </div>
+</section>
+
+<section class="section section--dark" id="worked-with">
+  <div class="container section__inner">
+    <div class="section__head"><span class="eyebrow">Trusted by</span><h2>Companies we've worked with</h2></div>
+    {{ logoWall(logos.companies) }}
   </div>
 </section>
 

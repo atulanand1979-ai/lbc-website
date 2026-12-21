@@ -4,6 +4,7 @@ title: Reviews & Press
 permalink: /reviews/
 description: What our students say, plus Leicester Bhangra Classes in the news, on TV and online.
 ---
+{% from "logo.njk" import logo, logoWall %}
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Reviews &amp; press</span>
@@ -38,7 +39,7 @@ description: What our students say, plus Leicester Bhangra Classes in the news, 
         ["Northants Telegraph", "Kettering Bhangra class to support Cransley Hospice with charity dance session", "https://www.northantstelegraph.co.uk/news/people/kettering-bhangra-class-to-support-cransley-hospice-with-charity-dance-session-4635870"]
       ] %}
       <a class="card press-card" href="{{ p[2] }}" target="_blank" rel="noopener">
-        <span class="press-card__source">{{ p[0] }}</span>
+        <span class="press-card__logo">{{ logo(logos.press[p[0]]) }}</span>
         <span class="press-card__title">{{ p[1] }}</span>
         <span class="link-card__more">Read article →</span>
       </a>
