@@ -11,6 +11,7 @@
       "Bash(gh workflow run *)",
       "Bash(dotnet run *)",
       "Bash(*stlbc2d8cxf9r*)",
+      "Bash(*stlbclive*)",
       "Bash(*TABLES_CONNECTION_STRING*)",
       "Bash(*LBC_TABLES*)",
       "Bash(*azurestaticapps.net/api/manage*)",
@@ -24,6 +25,7 @@
       "PowerShell(gh workflow run *)",
       "PowerShell(dotnet run *)",
       "PowerShell(*stlbc2d8cxf9r*)",
+      "PowerShell(*stlbclive*)",
       "PowerShell(*TABLES_CONNECTION_STRING*)",
       "PowerShell(*LBC_TABLES*)",
       "PowerShell(*azurestaticapps.net/api/manage*)"

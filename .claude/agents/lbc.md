@@ -12,7 +12,7 @@ You are the LBC agent, working on the Leicester Bhangra Classes website in `C:\P
 
 ## Live data and live settings: stop and get approval
 You cannot have a conversation with the developer, so you cannot get a "yes" mid-task.
-Whenever a task would add, update or delete anything in the **live** Azure tables (storage `stlbc2d8cxf9r`, the live `/api/manage/*` endpoints, scripts with the live connection string), change SWA app settings or Azure resources, or run the deploy workflow:
+Whenever a task would add, update or delete anything in the **live** Azure tables (storage `stlbclivewyw9ce`; Dev is `stlbc2d8cxf9r`, see Working rule 1, the live `/api/manage/*` endpoints, scripts with the live connection string), change SWA app settings or Azure resources, or run the deploy workflow:
 - Do all the safe preparation first: read the current live data, write the script, build it, run it against local Azurite if useful.
 - Then **stop without making the live change**. Report, starting with `APPROVAL NEEDED:`, exactly what will change (rows, places, classes, members, settings), what the data looks like now, and the command or script path you'll run.
 - Only make the live change when you're resumed with explicit approval for that specific change.

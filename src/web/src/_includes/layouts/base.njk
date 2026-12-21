@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} · {{ site.name }}</title>
 <meta name="description" content="{{ description or site.tagline }}">
-{% if noindex %}<meta name="robots" content="noindex">{% endif %}
+{% if noindex or not isLive %}<meta name="robots" content="noindex">{% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800&display=swap">
@@ -14,7 +14,8 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
+{% if not isLive %}<div class="env-banner">DEV: test site, not for real bookings</div>
+{% endif %}<header class="site-header">
   <div class="topbar">
     <div class="container topbar__inner">
       <span>{{ site.strapline }}</span>

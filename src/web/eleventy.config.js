@@ -4,6 +4,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/staticwebapp.config.json": "staticwebapp.config.json" });
   eleventyConfig.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
 
+  // SITE_ENV=live is set by the Live deploy. Anything else (Dev, local) gets the DEV banner and noindex.
+  eleventyConfig.addGlobalData("isLive", process.env.SITE_ENV === "live");
+
   eleventyConfig.addFilter("year", () => new Date().getFullYear());
 
   return {

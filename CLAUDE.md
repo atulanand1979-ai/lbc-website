@@ -3,15 +3,15 @@
 Context for anyone (human or Claude) picking this project up. How-to-run and the full settings table live in `README.md`; this file records **what was agreed, why, and where things stand**.
 
 ## Working rules (always follow — main session or the `lbc` agent)
-1. **Live data needs explicit approval.** Before any add, update or delete against the live Azure tables (storage account `stlbc2d8cxf9r` — via scripts, `az storage`, the live `/api/manage/*` endpoints, or anything else), state exactly which rows/places/classes/members will change and get the developer's "yes" for *that* change. Approval for one change does not cover the next. Reading live data is fine without asking. Local Azurite data is not live.
-2. **Live settings and deploys need approval too:** changing SWA app settings, Azure resources, or running the deploy workflow.
+1. **Live data needs explicit approval.** Before any add, update or delete against the live Azure tables (storage account `stlbclivewyw9ce` — via scripts, `az storage`, the live `/api/manage/*` endpoints, or anything else), state exactly which rows/places/classes/members will change and get the developer's "yes" for *that* change. Approval for one change does not cover the next. Reading live data is fine without asking. Local Azurite data is not live. **Dev** (`swa-lbc`, storage `stlbc2d8cxf9r`) is not live either: test data there may be changed when the task calls for it, but say what will change, and ask before deleting. Always check which environment a command names.
+2. **Live settings and deploys need approval too:** changing SWA app settings or Azure resources (Dev or Live), or running the deploy workflow. Pushing to `main` deploys Dev.
 3. **Keep this file current — but only for changes that are kept.** The developer often tries changes and discards them, so:
    - **Code/content changes:** don't touch this file while working. Update it only when the developer asks to commit and push, and include the update in that same commit. Discarded changes never reach this file.
    - **Live data / settings / Azure changes** (no push involved; they take effect immediately): update this file once the approved change has been applied successfully.
    - What to update: the relevant sections (rules, decisions, infrastructure, status, content to confirm), plus a dated line in the change log at the bottom. Remove anything no longer true. Never record secrets, tokens or connection strings.
 4. Commit/push only when asked. Commits use the developer's personal email (already in local git config).
-5. Never print secrets in chat; read them from `az staticwebapp appsettings list -n swa-lbc -g rg-lbc` into variables.
-6. `.claude/settings.json` has `ask` permission rules (az storage, appsettings set/delete, resource deletes, `gh workflow run`, `dotnet run`, anything naming the storage account, `TABLES_CONNECTION_STRING`/`LBC_TABLES`, or the live `/api/manage` URL) so these always prompt. Don't work around them; add a rule if a new live-write path appears.
+5. Never print secrets in chat; read them from `az staticwebapp appsettings list -n swa-lbc -g rg-lbc` (Dev) or `-n swa-lbc-live -g rg-lbc-live` (Live) into variables.
+6. `.claude/settings.json` has `ask` permission rules (az storage, appsettings set/delete, resource deletes, `gh workflow run`, `dotnet run`, anything naming either storage account, `TABLES_CONNECTION_STRING`/`LBC_TABLES`, or the live `/api/manage` URL) so these always prompt. Don't work around them; add a rule if a new live-write path appears.
 7. One-off data scripts go in the session scratchpad, not the repo. Pattern that works: a .NET file-based app (`dotnet run x.cs`) with `#:project ...\Lbc.Infrastructure.csproj`, `#:package Microsoft.Extensions.*@10.0.15`, `#:property PublishAot=false`, connection string from env var, calling `ScheduleAdminService`/repositories so rows match the app's shape.
 
 ## The project
@@ -53,22 +53,35 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - `tests/Lbc.Tests` — xUnit with in-memory fakes (`Fakes.cs`); run `dotnet test`.
 - Pinned versions: Microsoft.Extensions.* **10.0.x** (not 11 — must match the ASP.NET Core 10 shared framework in the Functions worker); MailKit 5 (`SendAsync(new SendRequest(msg))`); Eleventy 3.1.8.
 
-## Infrastructure (as of 2026-11-22)
-- GitHub: private repo `https://github.com/atulanand1979-ai/lbc-website`, branch `main`. Workflow `.github/workflows/azure-static-web-apps.yml` tests, builds site + API itself (`skip_app_build`/`skip_api_build`) and deploys. **Deploys on every push to `main`** (temporary, developer's choice while testing — switch back to manual-only `workflow_dispatch` later) and can also be run from Actions → "Build and deploy" → Run workflow. No PR preview environments.
-- Azure subscription "Azure subscription 1", resource group **`rg-lbc`**:
+## Infrastructure (as of 2026-12-21)
+**Two environments** (split 2026-12-21). The original site became **Dev** because it holds test data and sandbox settings; **Live** was created clean. Azure can't rename resources, so Dev keeps the unsuffixed names.
+
+| | Dev | Live |
+|---|---|---|
+| Resource group | `rg-lbc` | `rg-lbc-live` |
+| Static Web App (Free, West Europe) | `swa-lbc`, `https://kind-mud-081113903.3.azurestaticapps.net` | `swa-lbc-live`, `https://witty-wave-0619cff03.3.azurestaticapps.net` |
+| Storage (Standard LRS, UK South) | `stlbc2d8cxf9r` | `stlbclivewyw9ce` |
+| Deploys | every push to `main` | manual: Run workflow, target `live` (from `main` only) |
+| GitHub secret | `AZURE_STATIC_WEB_APPS_API_TOKEN` | `AZURE_STATIC_WEB_APPS_API_TOKEN_LIVE` |
+
+- **Live settings (pre-launch):** own `Jwt__SigningKey`, `ADMIN_BOOTSTRAP_KEY` and tables; `Payments__Provider=None` (Join refuses checkouts); `Smtp__*`, `Site__AdminEmail` and `Smtp__RedirectAllTo` copied from Dev, so all email still goes to the testers. No admin account or places yet.
+- The site build reads `SITE_ENV` (set by the workflow): anything but `live`, including local builds, shows a red DEV banner and adds `noindex` to every page.
+- GitHub: private repo `https://github.com/atulanand1979-ai/lbc-website`, branch `main`. Workflow `.github/workflows/azure-static-web-apps.yml` tests, builds site + API itself (`skip_app_build`/`skip_api_build`) and deploys. No PR preview environments.
+- Azure subscription "Azure subscription 1", **Dev** resource group **`rg-lbc`**:
   - Static Web App **`swa-lbc`** (Free, West Europe) — `https://kind-mud-081113903.3.azurestaticapps.net`. Created via CLI with **no linked repo** (portal "GitHub" source caused a repositoryUrl template error).
   - Storage account **`stlbc2d8cxf9r`** (Standard LRS, UK South).
   - SWA app settings set: `TABLES_CONNECTION_STRING`, `Jwt__SigningKey`, `ADMIN_BOOTSTRAP_KEY`, `Site__BaseUrl`, `Site__AdminEmail` (developer's gmail for now), `Smtp__*` (Gmail), `Payments__Provider=GoCardless`, `Payments__GoCardless__Environment=sandbox`, `Payments__GoCardless__AccessToken`/`WebhookSecret` (developer's own GoCardless **sandbox** account), `Payments__FakeWebhookSecret` (kept so switching back to `Fake` is one setting). Read values with `az staticwebapp appsettings list -n swa-lbc -g rg-lbc` — never commit them.
   - **Email: dedicated Gmail `classesleicesterbhangra@gmail.com`** via `smtp.gmail.com:587` StartTls with an app password (set by the developer; never handle it in chat). Gmail forces From = that address.
-  - ⚠️ **`Smtp__RedirectAllTo` = developer's gmail** while testing: every system email (customer ones too) goes to the developer, subject prefixed `[to <real recipient>]`. The setting can hold several addresses separated by `,` or `;`. Remove before go-live.
-  - ⚠️ **Live site uses the GoCardless sandbox** for testing (since 2026-12-01): Join opens GoCardless's sandbox Direct Debit page, no real money. Sandbox webhook endpoint registered at `<SWA URL>/api/payments/webhook`. The sandbox token/secret were shown in a chat session: rotate them in the sandbox dashboard. Before go-live switch to the client's live account (`Environment=live`, live token + webhook on the real domain).
+  - ⚠️ **`Smtp__RedirectAllTo` = developer's gmail, asm40200@gmail.com** while testing (asm40200 added 2026-12-04 at the developer's request): every system email (customer ones too, including password set-up/reset links) goes to both, subject prefixed `[to <real recipient>]`. The setting can hold several addresses separated by `,` or `;`. Set on both environments: remove from Live at go-live, keep on Dev.
+  - **Dev uses the GoCardless sandbox** for testing (since 2026-12-01): Join opens GoCardless's sandbox Direct Debit page, no real money. Sandbox webhook endpoint registered at `<SWA URL>/api/payments/webhook`. The sandbox token/secret were shown in a chat session: rotate them in the sandbox dashboard. At go-live, set the client's live account on `swa-lbc-live` (`Provider=GoCardless`, `Environment=live`, live token + webhook on the real domain); Dev stays on the sandbox.
 - Repo commits use the developer's personal email (set in local git config), not the work email.
 
 ## Status / next steps
+0. **Live environment:** Azure resources and settings created 2026-12-21. Still to do: add the GitHub secret `AZURE_STATIC_WEB_APPS_API_TOKEN_LIVE`, first Live deploy, bootstrap the admin, load the places (needs approval), then the go-live items below. Items 1 to 3 describe **Dev**; go-live changes in 3 to 7 apply to **Live**.
 1. ✅ Deployed (site + API + Table Storage working). Admin account created (developer's gmail) via bootstrap; `ADMIN_BOOTSTRAP_KEY` can now be deleted.
-2. ✅ Live places: **all 7** (Leicester, Bedford, Kettering, Northampton, Nottingham, Coventry, Wolverhampton) with their weekly classes from `SeedService`. Add or change places via Admin → Places (the "Load the 7 places" button is a no-op once any place exists). Next: smoke-test PAYG (pay at class).
-3. Payments: GoCardless integrated in code; live SWA switched to the developer's GoCardless **sandbox** (2026-12-01). Developer also has team access to the client's live GoCardless account. Sandbox done so far: Gold join + payment confirmed ✅, Bronze join + payment failed ✅. Still to test: admin cancel, mandate cancelled (scenario simulators need `mandate_activated` first). Then switch to live credentials (live-settings approval needed). Blocks go-live.
-4. Email: sending from a dedicated Gmail for testing, all redirected to the developer. Before go-live: decide the final mailbox (client's own or the Gmail), remove `Smtp__RedirectAllTo`, set `Site__AdminEmail` to the client's inbox. No way yet to add more admins (bootstrap only works once) — needs a script or an admin-area feature.
+2. ✅ Dev places: **all 7** (Leicester, Bedford, Kettering, Northampton, Nottingham, Coventry, Wolverhampton) with their weekly classes from `SeedService`. Add or change places via Admin → Places (the "Load the 7 places" button is a no-op once any place exists). Next: smoke-test PAYG (pay at class).
+3. Payments: GoCardless integrated in code; Dev SWA switched to the developer's GoCardless **sandbox** (2026-12-01). Developer also has team access to the client's live GoCardless account. Sandbox done so far: Gold join + payment confirmed ✅, Bronze join + payment failed ✅. Still to test: admin cancel, mandate cancelled (scenario simulators need `mandate_activated` first). Then switch to live credentials (live-settings approval needed). Blocks go-live.
+4. Email: sending from a dedicated Gmail for testing, all redirected to the developer and asm40200@gmail.com. Before go-live: decide the final mailbox (client's own or the Gmail), remove `Smtp__RedirectAllTo`, set `Site__AdminEmail` to the client's inbox. No way yet to add more admins (bootstrap only works once) — needs a script or an admin-area feature.
 5. Custom domain (client currently uses leicesterbhangraclasses.co.uk) → update `Site__BaseUrl`.
 6. Privacy policy, cookie notice, terms (UK GDPR); confirm VAT status.
 7. Cloudflare Turnstile keys for form anti-spam — more important now PAYG bookings need no payment.
@@ -90,6 +103,7 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - GitHub CLI device login timed out from the `!` shell; pushing works through Git Credential Manager instead.
 
 ## Change log
+Entries before 2026-12-21 that say "live" mean the original site, which is now **Dev**.
 - 2026-11-22 — First deploy confirmed. Admin bootstrapped. Fake payments enabled on live. Loaded Leicester, Bedford, Kettering (with their weekly classes) into live tables. Added working rules + `lbc` agent (`.claude/agents/lbc.md`).
 - 2026-11-22 — Real email on: Gmail `classesleicesterbhangra@gmail.com` SMTP settings, new `Smtp__RedirectAllTo` option (all mail → developer while testing), `Site__AdminEmail` → developer's gmail. Deployed, then `Smtp__Mode=Smtp`; test forgot-password email arrived (in spam at first — new sender).
 - 2026-11-22 — PAYG changed to "book now, pay at the class": no gateway page, confirmation email sent immediately, register shows who to collect from, duplicate bookings refused. Workflow now deploys on every push to `main` (temporary).
@@ -106,3 +120,5 @@ Website for Leicester Bhangra Classes ("Britain's largest Bhangra school": weekl
 - 2026-12-02 — "My account" link added to the top bar (it was only in the mobile menu and footer). Account page now always shows the sign-in box, with a warning, if the sign-in check fails (was a blank page).
 - 2026-12-03 — Mobile sweep: yellow top bar hidden on phones (My account, phone, email moved to the bottom of the hamburger menu; footer unchanged), slimmer sticky header, smaller type/spacing on phones, menu closes on link tap and Escape. Book a class scrolls to the next step after each choice.
 - 2026-12-04 — `Smtp__RedirectAllTo` accepts a list of addresses (comma or semicolon separated).
+- 2026-12-04 — Live `Smtp__RedirectAllTo` now also sends every email to asm40200@gmail.com (password links included).
+- 2026-12-21 — Split into Dev (the original `swa-lbc`) and a new, clean Live (`rg-lbc-live`: `swa-lbc-live`, `stlbclivewyw9ce`) with payments off and email still redirected. Workflow: push to `main` deploys Dev, manual run with target `live` deploys Live. DEV banner and `noindex` on non-live builds.
