@@ -57,6 +57,7 @@ dotnet test
 | | Dev | Live |
 |---|---|---|
 | Static Web App | `swa-lbc` (`rg-lbc`) | `swa-lbc-live` (`rg-lbc-live`) |
+| Address | `https://kind-mud-081113903.3.azurestaticapps.net` | `https://www.leicesterbhangraclasses.co.uk` (DNS: Azure DNS zone in `rg-lbc-live`) |
 | Deploys | every push to `main` | GitHub Actions → "Build and deploy" → Run workflow → target `live` |
 | GitHub secret | `AZURE_STATIC_WEB_APPS_API_TOKEN` | `AZURE_STATIC_WEB_APPS_API_TOKEN_LIVE` |
 

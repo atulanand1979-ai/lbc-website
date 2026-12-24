@@ -117,12 +117,27 @@ public static class EmailTemplates
         {outro}
         """;
 
+    /// <summary>
+    /// Password reset / account set-up link. Worded to say who it's from and why, with the link also written out:
+    /// the shorter "Reset your password" version was silently dropped on the way to Gmail when sent through
+    /// the client's HostGator mailbox (tested 2026-12-24), while this wording arrived.
+    /// </summary>
     public static EmailMessage SetPassword(SiteOptions site, string email, string url, bool isReset)
     {
-        var body = isReset
-            ? $"<p>Someone asked to reset the password for this account. If that was you, use the button below.</p>{Button(url, "Reset my password")}<p style=\"font-size:13px;color:#454545\">This link expires in 1 hour. If you didn't ask for this, ignore this email.</p>"
-            : $"<p>Use the button below to set your password and access your account.</p>{Button(url, "Set my password")}<p style=\"font-size:13px;color:#454545\">This link expires in 7 days.</p>";
-        return new(email, isReset ? "Reset your password" : "Set up your account", Layout(site.BusinessName, isReset ? "Reset your password" : "Set up your account", body));
+        var name = E(site.BusinessName);
+        var heading = isReset ? "Choose a new password" : "Choose your password";
+        var intro = isReset
+            ? $"<p>Hello from {name}. You asked for a new password for your account on our website, where you can see your class bookings and membership.</p><p>Use the button below to choose a new password.</p>"
+            : $"<p>Hello from {name}. Your account on our website is ready: you can see your class bookings and membership there.</p><p>Use the button below to choose your password.</p>";
+        var small = isReset
+            ? "This link works for 1 hour. If you didn't ask for a new password, you can ignore this email and nothing will change."
+            : "This link works for 7 days. If you didn't book a class or join us, you can ignore this email.";
+        var body = $"""
+            {intro}{Button(url, heading)}
+            <p style="font-size:13px;color:#454545">Or copy this address into your browser:<br>{E(url)}</p>
+            <p style="font-size:13px;color:#454545">{small} Questions? Reply to this email.</p>
+            """;
+        return new(email, $"Your {site.BusinessName} account", Layout(site.BusinessName, heading, body));
     }
 
     public static EmailMessage EnquiryNotification(SiteOptions site, Enquiry e)

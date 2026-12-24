@@ -15,6 +15,7 @@
       "Bash(*TABLES_CONNECTION_STRING*)",
       "Bash(*LBC_TABLES*)",
       "Bash(*azurestaticapps.net/api/manage*)",
+      "Bash(*leicesterbhangraclasses.co.uk/api/manage*)",
       "PowerShell(az storage *)",
       "PowerShell(az staticwebapp appsettings set *)",
       "PowerShell(az staticwebapp appsettings delete *)",
@@ -28,7 +29,8 @@
       "PowerShell(*stlbclive*)",
       "PowerShell(*TABLES_CONNECTION_STRING*)",
       "PowerShell(*LBC_TABLES*)",
-      "PowerShell(*azurestaticapps.net/api/manage*)"
+      "PowerShell(*azurestaticapps.net/api/manage*)",
+      "PowerShell(*leicesterbhangraclasses.co.uk/api/manage*)"
     ]
   }
 }

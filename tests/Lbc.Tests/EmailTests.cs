@@ -56,6 +56,24 @@ public class EmailTests
         Assert.Null(EmailTemplates.SetPassword(Site, "sam@example.com", Link, isReset: false).AdminCopyHtml);
     }
 
+    [Theory]
+    [InlineData(true, "Choose a new password", "1 hour")]
+    [InlineData(false, "Choose your password", "7 days")]
+    public void Password_emails_use_the_wording_that_gets_delivered(bool isReset, string heading, string lifetime)
+    {
+        // The old "Reset your password" wording was silently dropped on the way to Gmail (2026-12-24).
+        var m = EmailTemplates.SetPassword(Site, "sam@example.com", Link, isReset);
+
+        Assert.Equal("Your Leicester Bhangra Classes account", m.Subject);
+        Assert.Contains(heading, m.HtmlBody);
+        Assert.Contains("Hello from Leicester Bhangra Classes", m.HtmlBody);
+        Assert.Contains(lifetime, m.HtmlBody);
+        Assert.DoesNotContain("Reset your password", m.HtmlBody);
+        Assert.DoesNotContain("Someone asked", m.HtmlBody);
+        // Link is in the button and also written out as text.
+        Assert.Equal(2, m.HtmlBody.Split("token=SECRET").Length - 1);
+    }
+
     [Fact]
     public async Task Sender_sends_the_customer_email_then_the_admin_copy()
     {
