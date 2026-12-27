@@ -6,9 +6,9 @@ using Microsoft.Extensions.Options;
 
 namespace Lbc.Core.Services;
 
-public sealed record PayAsYouGoRequest(string? VenueSlug, string? ClassId, string? Date, string? Name, string? Email, string? Phone);
+public sealed record PayAsYouGoRequest(string? VenueSlug, string? ClassId, string? Date, string? Name, string? Email, string? Phone, bool AcceptedTerms);
 
-public sealed record MembershipRequest(string? Tier, string? HomeVenueSlug, string? Name, string? Email, string? Phone);
+public sealed record MembershipRequest(string? Tier, string? HomeVenueSlug, string? Name, string? Email, string? Phone, bool AcceptedTerms);
 
 /// <summary>
 /// Pay As You Go: confirms the booking straight away (customer pays at the class).
@@ -27,11 +27,18 @@ public sealed class CheckoutService(
     TimeProvider clock,
     ILogger<CheckoutService> logger)
 {
+    /// <summary>Every booking and membership therefore has agreement to the terms, as of its CreatedAt.</summary>
+    private static void RequireTerms(bool accepted)
+    {
+        if (!accepted) throw new ValidationException("Please tick the box to agree to the Terms and Conditions and confirm you have read the Privacy Policy.");
+    }
+
     public async Task<Booking> BookPayAsYouGoAsync(PayAsYouGoRequest r, CancellationToken ct = default)
     {
         var name = Guard.Required(r.Name, "Name", 100);
         var emailAddress = Guard.Email(r.Email);
         var phone = Guard.Phone(r.Phone, required: true);
+        RequireTerms(r.AcceptedTerms);
         if (!DateOnly.TryParseExact(r.Date ?? "", "yyyy-MM-dd", out var date))
             throw new ValidationException("Please choose a class date.");
 
@@ -81,6 +88,7 @@ public sealed class CheckoutService(
         var name = Guard.Required(r.Name, "Name", 100);
         var emailAddress = Guard.Email(r.Email);
         var phone = Guard.Phone(r.Phone, required: true);
+        RequireTerms(r.AcceptedTerms);
         if (!Enum.TryParse<MembershipTier>(r.Tier, ignoreCase: true, out var tier) || !Enum.IsDefined(tier))
             throw new ValidationException("Please choose a membership.");
 

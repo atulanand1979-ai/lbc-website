@@ -10,8 +10,8 @@ using Microsoft.Extensions.Options;
 namespace Lbc.Api.Functions;
 
 public sealed record EnquiryBody(string? Type, string? Name, string? Email, string? Phone, string? Topic, string? EventDate, string? Message, string? CaptchaToken);
-public sealed record PayAsYouGoBody(string? VenueSlug, string? ClassId, string? Date, string? Name, string? Email, string? Phone, string? CaptchaToken);
-public sealed record MembershipBody(string? Tier, string? HomeVenueSlug, string? Name, string? Email, string? Phone, string? CaptchaToken);
+public sealed record PayAsYouGoBody(string? VenueSlug, string? ClassId, string? Date, string? Name, string? Email, string? Phone, bool AcceptedTerms, string? CaptchaToken);
+public sealed record MembershipBody(string? Tier, string? HomeVenueSlug, string? Name, string? Email, string? Phone, bool AcceptedTerms, string? CaptchaToken);
 
 public sealed class PublicFunctions(
     ApiHost api,
@@ -46,7 +46,7 @@ public sealed class PublicFunctions(
         {
             var b = await ApiHost.ReadJson<PayAsYouGoBody>(req);
             await RequireCaptcha(req, b.CaptchaToken);
-            await checkout.BookPayAsYouGoAsync(new(b.VenueSlug, b.ClassId, b.Date, b.Name, b.Email, b.Phone), req.HttpContext.RequestAborted);
+            await checkout.BookPayAsYouGoAsync(new(b.VenueSlug, b.ClassId, b.Date, b.Name, b.Email, b.Phone, b.AcceptedTerms), req.HttpContext.RequestAborted);
             return new OkObjectResult(new { redirectUrl = "/book/success.html" });
         });
 
@@ -56,7 +56,7 @@ public sealed class PublicFunctions(
         {
             var b = await ApiHost.ReadJson<MembershipBody>(req);
             await RequireCaptcha(req, b.CaptchaToken);
-            var session = await checkout.StartMembershipAsync(new(b.Tier, b.HomeVenueSlug, b.Name, b.Email, b.Phone), req.HttpContext.RequestAborted);
+            var session = await checkout.StartMembershipAsync(new(b.Tier, b.HomeVenueSlug, b.Name, b.Email, b.Phone, b.AcceptedTerms), req.HttpContext.RequestAborted);
             return new OkObjectResult(new { redirectUrl = session.RedirectUrl });
         });
 

@@ -7,6 +7,7 @@
   "email": "info@leicesterbhangraclasses.co.uk",
   "founded": "Founded 15 July 2015 by Aman Singh",
   "legalName": "Leicester Bhangra Classes Limited",
+  "legal": { "terms": "", "privacy": "", "cookies": "" },
   "nav": [
     { "label": "Workshops", "url": "/workshops/" },
     { "label": "Locations", "url": "/locations/" },

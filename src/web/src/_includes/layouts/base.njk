@@ -1,4 +1,4 @@
-<!doctype html>
+{% from "legal.njk" import legalLink %}<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -81,11 +81,19 @@
     </div>
     <div class="site-footer__legal">
       <span>© {{ "" | year }} {{ site.legalName }}. All rights reserved.</span>
+      <span class="site-footer__policies">
+        {{ legalLink(site.legal.terms, "Terms and Conditions") }}
+        {{ legalLink(site.legal.privacy, "Privacy Policy") }}
+        {{ legalLink(site.legal.cookies, "Cookie Notice") }}
+        <button type="button" data-cookie-settings>Cookie settings</button>
+      </span>
       <span>{{ site.founded }}</span>
     </div>
   </div>
 </footer>
+{% include "cookie-banner.njk" %}
 <script src="/js/site.js" defer></script>
+<script src="/js/consent.js" defer></script>
 {% for s in scripts %}<script src="{{ s }}" type="module"></script>
 {% endfor %}
 </body>

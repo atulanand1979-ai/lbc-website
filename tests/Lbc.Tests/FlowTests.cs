@@ -19,7 +19,7 @@ public class FlowTests
         var app = new TestApp();
         var (_, cls) = await app.AddLeicesterTuesdayAsync();
 
-        var booking = await app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "Priya Kaur", "Priya@Example.com", "07700 900123"));
+        var booking = await app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "Priya Kaur", "Priya@Example.com", "07700 900123", true));
 
         Assert.Empty(app.Gateway.Requests); // no online payment
         Assert.Equal(BookingStatus.PayAtClass, booking.Status);
@@ -40,7 +40,7 @@ public class FlowTests
         Assert.Equal("PayAtClass", account.Upcoming.Single().Status);
 
         // A second booking: no account link once a password exists.
-        await app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-15", "Priya Kaur", "priya@example.com", "07700 900123"));
+        await app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-15", "Priya Kaur", "priya@example.com", "07700 900123", true));
         Assert.DoesNotContain("Create my account", app.Email.Sent[^1].HtmlBody);
     }
 
@@ -49,9 +49,9 @@ public class FlowTests
     {
         var app = new TestApp();
         var (_, cls) = await app.AddLeicesterTuesdayAsync();
-        await app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "A", "a@example.com", "07700900123"));
+        await app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "A", "a@example.com", "07700900123", true));
         await Assert.ThrowsAsync<ValidationException>(() =>
-            app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "A", "A@example.com", "07700900123")));
+            app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "A", "A@example.com", "07700900123", true)));
         Assert.Single(app.Bookings.Items);
     }
 
@@ -60,7 +60,7 @@ public class FlowTests
     {
         var app = new TestApp();
         await app.AddLeicesterTuesdayAsync();
-        await app.Checkout.StartMembershipAsync(new("silver", null, "A", "a@example.com", "07700900123"));
+        await app.Checkout.StartMembershipAsync(new("silver", null, "A", "a@example.com", "07700900123", true));
         var r = (RecurringPaymentRequest)app.Gateway.Requests[0];
 
         // /join/ (src/web/src/join/index.njk) shows the "set-up was cancelled" message; there is no /signup.html.
@@ -73,7 +73,7 @@ public class FlowTests
     {
         var app = new TestApp();
         await app.AddLeicesterTuesdayAsync();
-        await app.Checkout.StartMembershipAsync(new("silver", null, "A", "a@example.com", "07700900123"));
+        await app.Checkout.StartMembershipAsync(new("silver", null, "A", "a@example.com", "07700900123", true));
         var reference = ((RecurringPaymentRequest)app.Gateway.Requests[0]).Reference;
 
         var e = new PaymentEvent("evt_dup", PaymentEventType.RecurringStarted, reference, "sub_1");
@@ -88,10 +88,10 @@ public class FlowTests
         var app = new TestApp();
         var (_, cls) = await app.AddLeicesterTuesdayAsync();
         await Assert.ThrowsAsync<ValidationException>(() =>
-            app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-09", "A", "a@example.com", "07700900123"))); // a Wednesday
+            app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-09", "A", "a@example.com", "07700900123", true))); // a Wednesday
         await app.Schedule.UpdateClassAsync("leicester", cls.Id, new ClassInput("Tuesday", "19:00", "20:00", "Beginners", true, ["2026-12-08"]));
         await Assert.ThrowsAsync<ValidationException>(() =>
-            app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "A", "a@example.com", "07700900123"))); // skipped
+            app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "A", "a@example.com", "07700900123", true))); // skipped
     }
 
     [Fact]
@@ -101,9 +101,9 @@ public class FlowTests
         await app.AddLeicesterTuesdayAsync();
 
         await Assert.ThrowsAsync<ValidationException>(() =>
-            app.Checkout.StartMembershipAsync(new("bronze", null, "Raj", "raj@example.com", "07700900123")));
+            app.Checkout.StartMembershipAsync(new("bronze", null, "Raj", "raj@example.com", "07700900123", true)));
 
-        await app.Checkout.StartMembershipAsync(new("bronze", "leicester", "Raj", "raj@example.com", "07700900123"));
+        await app.Checkout.StartMembershipAsync(new("bronze", "leicester", "Raj", "raj@example.com", "07700900123", true));
         var req = Assert.IsType<RecurringPaymentRequest>(app.Gateway.Requests.Single());
         Assert.Equal(2500, req.MonthlyAmountPence);
 
@@ -115,7 +115,7 @@ public class FlowTests
 
         // A second membership is refused while one is live.
         await Assert.ThrowsAsync<ValidationException>(() =>
-            app.Checkout.StartMembershipAsync(new("gold", null, "Raj", "raj@example.com", "07700900123")));
+            app.Checkout.StartMembershipAsync(new("gold", null, "Raj", "raj@example.com", "07700900123", true)));
 
         // Failed renewal -> past due; admin cancel stops the gateway subscription.
         await app.Processor.HandleAsync(new PaymentEvent("evt_m2", PaymentEventType.RecurringFailed, req.Reference, "sub_1"));
@@ -132,7 +132,7 @@ public class FlowTests
         var (_, cls) = await app.AddLeicesterTuesdayAsync();
         await app.Schedule.CreateVenueAsync(new VenueInput("coventry", "Coventry", "Meadow Park School", "", "CV3 4BD", null, true, null, 2));
 
-        await app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "Booked Person", "booked@example.com", "07700900123"));
+        await app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "Booked Person", "booked@example.com", "07700900123", true));
         // A left-over booking from the old pay-online flow that was never paid is not on the register.
         await app.Bookings.UpsertAsync(new Booking
         {
@@ -142,7 +142,7 @@ public class FlowTests
 
         async Task Member(string tier, string? venue, string email)
         {
-            await app.Checkout.StartMembershipAsync(new(tier, venue, email, email, "07700900123"));
+            await app.Checkout.StartMembershipAsync(new(tier, venue, email, email, "07700900123", true));
             var r = (RecurringPaymentRequest)app.Gateway.Requests[^1];
             await app.Processor.HandleAsync(new PaymentEvent("m_" + email, PaymentEventType.RecurringStarted, r.Reference, "s_" + email));
         }
@@ -181,5 +181,21 @@ public class FlowTests
         Assert.True(PaymentReference.TryParseMembership(PaymentReference.ForMembership("m1"), out var m));
         Assert.Equal("m1", m);
         Assert.False(PaymentReference.TryParseMembership(r, out _));
+    }
+
+    [Fact]
+    public async Task Booking_and_joining_need_the_terms_to_be_accepted()
+    {
+        var app = new TestApp();
+        var (_, cls) = await app.AddLeicesterTuesdayAsync();
+
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            app.Checkout.BookPayAsYouGoAsync(new("leicester", cls.Id, "2026-12-08", "A", "a@example.com", "07700900123", false)));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            app.Checkout.StartMembershipAsync(new("silver", null, "A", "a@example.com", "07700900123", false)));
+
+        Assert.Empty(app.Users.Items);
+        Assert.Empty(app.Bookings.Items);
+        Assert.Empty(app.Memberships.Items);
     }
 }

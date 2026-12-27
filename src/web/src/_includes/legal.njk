@@ -1,0 +1,6 @@
+{# Links to the legal pages. Addresses are in _data/site.json ("legal"); while one is empty the link goes nowhere (site.js stops the click).
+   Pass newTab inside forms so opening the page doesn't lose what has been typed. #}
+{% macro legalLink(url, text, newTab) %}<a {% if url %}href="{{ url }}"{% if newTab %} target="_blank" rel="noopener"{% endif %}{% else %}href="#" data-coming-soon{% endif %}>{{ text }}{% if url and newTab %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}</a>{% endmacro %}
+
+{% macro acceptTerms(legal, id) %}<label class="check check--terms" for="{{ id }}"><input id="{{ id }}" name="acceptedTerms" type="checkbox" required>
+  <span>I agree to the {{ legalLink(legal.terms, "Terms and Conditions", true) }} and have read the {{ legalLink(legal.privacy, "Privacy Policy", true) }}.</span></label>{% endmacro %}

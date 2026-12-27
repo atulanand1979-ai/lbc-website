@@ -46,6 +46,6 @@ const captcha = mountCaptcha(form);
 handleSubmit(form, async (data) => {
   if (data.tier !== "bronze") delete data.homeVenueSlug;
   const captchaToken = (await captcha)();
-  const { redirectUrl } = await api("memberships", { method: "POST", body: { ...data, captchaToken } });
+  const { redirectUrl } = await api("memberships", { method: "POST", body: { ...data, acceptedTerms: form.elements.acceptedTerms.checked, captchaToken } });
   location.assign(redirectUrl);
 });

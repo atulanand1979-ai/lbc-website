@@ -66,7 +66,13 @@ description: What our students say, plus Leicester Bhangra Classes in the news, 
     </div>
     <div class="grid">
       {% for id in ["-WHJtLvUiXM", "DWKwiQDpmr8", "oBrOeBgjkl8", "7d5eVyTaPCU", "3UEbLog3XpU"] %}
-      <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{{ id }}" title="Leicester Bhangra Classes video {{ loop.index }}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+      <div class="video" data-youtube="{{ id }}" data-title="Leicester Bhangra Classes video {{ loop.index }}">
+        <div class="video__blocked">
+          <p>This video is on YouTube, which uses cookies.</p>
+          <button class="btn btn--yellow btn--small" type="button" data-cookie-accept>Accept cookies and show videos</button>
+          <a href="https://www.youtube.com/watch?v={{ id }}" target="_blank" rel="noopener">Watch video {{ loop.index }} on YouTube</a>
+        </div>
+      </div>
       {% endfor %}
     </div>
     <div class="btn-row">

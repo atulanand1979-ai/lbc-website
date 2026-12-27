@@ -83,7 +83,7 @@ form.addEventListener("change", (e) => {
 const captcha = mountCaptcha(form);
 handleSubmit(form, async (data) => {
   const captchaToken = (await captcha)();
-  const { redirectUrl } = await api("bookings", { method: "POST", body: { ...data, captchaToken } });
+  const { redirectUrl } = await api("bookings", { method: "POST", body: { ...data, acceptedTerms: form.elements.acceptedTerms.checked, captchaToken } });
   location.assign(redirectUrl);
 });
 

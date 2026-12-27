@@ -4,6 +4,13 @@ title: Bhangra Shop
 permalink: /shop/
 description: "Official Leicester Bhangra Classes merchandise: T-shirts from £15, personalised jumpers £25 and hoodies £30."
 ---
+{#- Product photos in /img/shop: <name>-500.webp/.jpg and <name>-1000.webp, 4:5. -#}
+{% macro shopPhoto(name, alt) -%}
+<picture>
+  <source type="image/webp" srcset="/img/shop/{{ name }}-500.webp 500w, /img/shop/{{ name }}-1000.webp 1000w" sizes="(max-width: 720px) 100vw, 360px">
+  <img class="photo shop-photo" src="/img/shop/{{ name }}-500.jpg" width="500" height="625" alt="{{ alt }}" loading="lazy" decoding="async">
+</picture>
+{%- endmacro %}
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Bhangra shop</span>
@@ -16,15 +23,21 @@ description: "Official Leicester Bhangra Classes merchandise: T-shirts from £15
 <section class="section">
   <div class="container section__inner">
     <div class="section__head"><span class="eyebrow">Official merchandise</span><h2>Coming soon</h2></div>
-    <div class="grid grid--narrow">
+    <div class="grid shop-grid">
       {% for p in [
-        ["T-shirt", "£15", ""],
-        ["Personalised T-shirt", "£20", "Tell us the name you want on the back"],
-        ["Personalised jumper", "£25", ""],
-        ["Personalised hoodie", "£30", ""]
+        { name: "T-shirt", price: "£15", photo: "tshirt-front", alt: "Black T-shirt with a large white LBC logo and Leicester Bhangra Classes on the front" },
+        { name: "Personalised T-shirt", price: "£20", note: "Tell us the name you want on the back", photo: "tshirt-back-name", alt: "Back of the black T-shirt, with a small LBC logo at the neck and NAME printed near the hem" },
+        { name: "Personalised jumper", price: "£25" },
+        { name: "Personalised hoodie", price: "£30", photo: "hoodie-front", alt: "Black hoodie with a white LBC logo on the chest and sleeve" },
+        { name: "Joggers", note: "Price to be confirmed", photo: "joggers-front", alt: "Black joggers with a white drawstring and a small LBC logo below the pocket" }
       ] %}
-      <div class="card"><div class="ph ph--light ph--card">Photo coming soon</div><b>{{ p[0] }}</b><span class="shop-price">{{ p[1] }}</span>{% if p[2] %}<span class="muted small">{{ p[2] }}</span>{% endif %}</div>
+      <div class="card">{% if p.photo %}{{ shopPhoto(p.photo, p.alt) }}{% else %}<div class="ph ph--light ph--card shop-ph">Photo coming soon</div>{% endif %}<b>{{ p.name }}</b>{% if p.price %}<span class="shop-price">{{ p.price }}</span>{% endif %}{% if p.note %}<span class="muted small">{{ p.note }}</span>{% endif %}</div>
       {% endfor %}
+    </div>
+    <h3>A closer look</h3>
+    <div class="grid shop-grid">
+      <div class="card">{{ shopPhoto("tshirt-worn", "The black LBC T-shirt worn with blue jeans") }}<b>T-shirt, worn</b></div>
+      <div class="card">{{ shopPhoto("hoodie-sleeve", "Side view of the black hoodie, showing the white LBC logo on the sleeve") }}<b>Hoodie, sleeve logo</b></div>
     </div>
     <p class="alert alert--info">Gold members get free personalised merchandise once a year and access to exclusive merchandise.</p>
   </div>

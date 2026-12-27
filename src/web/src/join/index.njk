@@ -5,6 +5,7 @@ permalink: /join/
 description: "Become a Leicester Bhangra Classes member: Bronze, Silver or Gold monthly membership."
 scripts: ["/js/join.js"]
 ---
+{% from "legal.njk" import acceptTerms %}
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Membership</span>
@@ -42,6 +43,7 @@ scripts: ["/js/join.js"]
           <div class="field" style="max-width:420px"><label for="j-phone">Mobile number</label><input id="j-phone" name="phone" type="tel" autocomplete="tel" required></div>
           <div data-captcha></div>
           <p class="small muted">Paid monthly by Direct Debit. Next you'll set up the Direct Debit on our payment partner's secure page. To change or cancel your membership, contact us.</p>
+          {{ acceptTerms(site.legal, "j-terms") }}
           <div><button class="btn btn--yellow-outline" type="submit">Continue to Direct Debit</button></div>
         </div>
       </fieldset>

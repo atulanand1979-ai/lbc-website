@@ -1,4 +1,6 @@
-// Site-wide behaviour: mobile menu, numbers that count up.
+// Site-wide behaviour: mobile menu, numbers that count up, links to pages that aren't ready.
+document.addEventListener("click", (e) => { if (e.target.closest("a[data-coming-soon]")) e.preventDefault(); });
+
 (() => {
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.getElementById("main-nav");

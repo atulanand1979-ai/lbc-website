@@ -1,0 +1,22 @@
+{% from "legal.njk" import legalLink %}
+{# Shown by js/consent.js until a choice is made, and again from "Cookie settings" in the footer. #}
+<section class="cookie-banner" id="cookie-banner" aria-labelledby="cookie-title" tabindex="-1" hidden>
+  <div class="container cookie-banner__inner">
+    <div class="cookie-banner__copy">
+      <h2 class="cookie-banner__title" id="cookie-title">Cookies on this site</h2>
+      <p>We use essential cookies to make the site work. With your permission, we also show YouTube videos, which let YouTube (Google) store and read information on your device. You can change your mind at any time using "Cookie settings" at the bottom of any page. See our {{ legalLink(site.legal.cookies, "Cookie Notice") }}.</p>
+      <details>
+        <summary>What we store</summary>
+        <ul>
+          <li><b>Essential (always on):</b> <code>lbc_session</code> keeps you signed in to your account. <code>lbc_cookie_choice</code> remembers your choice here for 6 months.</li>
+          <li><b>YouTube videos (optional):</b> set by YouTube (Google) when videos are shown on our Reviews page.</li>
+        </ul>
+      </details>
+      <p class="cookie-banner__current" data-cookie-current hidden></p>
+    </div>
+    <div class="cookie-banner__actions">
+      <button class="btn btn--yellow" type="button" data-cookie-choice="accepted">Accept optional cookies</button>
+      <button class="btn btn--yellow" type="button" data-cookie-choice="rejected">Reject optional cookies</button>
+    </div>
+  </div>
+</section>
