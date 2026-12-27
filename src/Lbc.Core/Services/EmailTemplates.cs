@@ -88,7 +88,7 @@ public static class EmailTemplates
     {
         var body = $"""
             <p>Hi {E(user.Name)}, we couldn't take this month's payment for your {membership.Tier} membership.</p>
-            <p>Please check your payment details or get in touch with us at <a href="mailto:{E(site.AdminEmail)}">{E(site.AdminEmail)}</a>.</p>
+            <p>Please check your payment details or get in touch with us at <a href="mailto:{E(site.ContactEmail)}">{E(site.ContactEmail)}</a>.</p>
             """;
         var adminBody = AdminNotice(
             $"<p>We couldn't take this month's {Money.Format(membership.MonthlyPricePence)} Direct Debit payment for {E(user.Name)}'s {membership.Tier} membership.</p>",

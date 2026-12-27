@@ -56,6 +56,19 @@ public class FlowTests
     }
 
     [Fact]
+    public async Task Direct_Debit_page_returns_to_pages_that_exist()
+    {
+        var app = new TestApp();
+        await app.AddLeicesterTuesdayAsync();
+        await app.Checkout.StartMembershipAsync(new("silver", null, "A", "a@example.com", "07700900123"));
+        var r = (RecurringPaymentRequest)app.Gateway.Requests[0];
+
+        // /join/ (src/web/src/join/index.njk) shows the "set-up was cancelled" message; there is no /signup.html.
+        Assert.EndsWith("/join/success.html", r.SuccessUrl);
+        Assert.EndsWith("/join/?cancelled=1", r.CancelUrl);
+    }
+
+    [Fact]
     public async Task Duplicate_webhook_is_ignored()
     {
         var app = new TestApp();

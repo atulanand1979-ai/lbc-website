@@ -62,18 +62,16 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, IOptions<Site
         if (!string.IsNullOrWhiteSpace(o.RedirectAllTo))
             message = message with { To = o.RedirectAllTo.Trim(), Subject = $"[to {message.To}] {message.Subject}" };
 
+        // A list of addresses (several admins, or the testers' redirect) gets one separate email each,
+        // so no recipient sees the others and "Reply all" on an admin notice can't expose them to a customer.
+        var recipients = SplitAddresses(message.To);
+
         if (!string.Equals(o.Mode, "Smtp", StringComparison.OrdinalIgnoreCase))
         {
-            logger.LogInformation("EMAIL (not sent, Smtp:Mode={Mode}) To={To} Subject={Subject}\n{Body}", o.Mode, message.To, message.Subject, message.HtmlBody);
+            foreach (var to in recipients)
+                logger.LogInformation("EMAIL (not sent, Smtp:Mode={Mode}) To={To} Subject={Subject}\n{Body}", o.Mode, to, message.Subject, message.HtmlBody);
             return;
         }
-
-        var mime = new MimeMessage();
-        mime.From.Add(new MailboxAddress(o.FromName, o.FromAddress));
-        foreach (var to in SplitAddresses(message.To)) mime.To.Add(MailboxAddress.Parse(to));
-        if (message.ReplyTo is not null) mime.ReplyTo.Add(MailboxAddress.Parse(message.ReplyTo));
-        mime.Subject = message.Subject;
-        mime.Body = new BodyBuilder { HtmlBody = message.HtmlBody }.ToMessageBody();
 
         var security = o.Security.ToLowerInvariant() switch
         {
@@ -85,7 +83,16 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options, IOptions<Site
         using var client = new SmtpClient();
         await client.ConnectAsync(o.Host, o.Port, security, ct);
         if (!string.IsNullOrEmpty(o.Username)) await client.AuthenticateAsync(o.Username, o.Password ?? "", ct);
-        await client.SendAsync(new SendRequest(mime), ct);
+        foreach (var to in recipients)
+        {
+            var mime = new MimeMessage();
+            mime.From.Add(new MailboxAddress(o.FromName, o.FromAddress));
+            mime.To.Add(MailboxAddress.Parse(to));
+            if (message.ReplyTo is not null) mime.ReplyTo.Add(MailboxAddress.Parse(message.ReplyTo));
+            mime.Subject = message.Subject;
+            mime.Body = new BodyBuilder { HtmlBody = message.HtmlBody }.ToMessageBody();
+            await client.SendAsync(new SendRequest(mime), ct);
+        }
         await client.DisconnectAsync(true, ct);
     }
 

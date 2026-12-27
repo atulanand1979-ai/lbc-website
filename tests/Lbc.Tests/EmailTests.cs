@@ -50,6 +50,39 @@ public class EmailTests
     }
 
     [Fact]
+    public void Customers_only_see_the_first_admin_address()
+    {
+        var site = new SiteOptions { BaseUrl = "https://lbc.test", AdminEmail = "info@lbc.test, developer@example.com" };
+        var user = new User { UserId = "u1", Email = "sam@example.com", Name = "Sam Kaur", Phone = "07700900000" };
+        var membership = new Membership { Id = "m1", Email = user.Email, Tier = MembershipTier.Bronze, MonthlyPricePence = 2500 };
+
+        var m = EmailTemplates.MembershipPaymentFailed(site, user, membership);
+
+        Assert.Equal("info@lbc.test", site.ContactEmail);
+        Assert.Contains("mailto:info@lbc.test\"", m.HtmlBody);
+        Assert.DoesNotContain("developer@example.com", m.HtmlBody);
+    }
+
+    [Fact]
+    public async Task Admin_notices_go_to_every_admin_address()
+    {
+        var log = new ListLogger();
+        var sender = new SmtpEmailSender(
+            Options.Create(new SmtpOptions { Mode = "Log" }),
+            Options.Create(new SiteOptions { AdminEmail = "info@lbc.test; developer@example.com" }),
+            log);
+
+        await sender.SendAsync(new EmailMessage("sam@example.com", "Booked", "<p>hi</p>") { AdminCopyHtml = "<p>notice</p>" });
+
+        // One separate email per admin address, each showing only its own recipient.
+        Assert.Equal(3, log.Messages.Count);
+        Assert.Contains("To=info@lbc.test Subject=", log.Messages[1]);
+        Assert.Contains("To=developer@example.com Subject=", log.Messages[2]);
+        Assert.DoesNotContain("developer@example.com", log.Messages[1]);
+        Assert.DoesNotContain("info@lbc.test", log.Messages[2]);
+    }
+
+    [Fact]
     public void Password_emails_are_not_copied_to_admin()
     {
         Assert.Null(EmailTemplates.SetPassword(Site, "sam@example.com", Link, isReset: true).AdminCopyHtml);

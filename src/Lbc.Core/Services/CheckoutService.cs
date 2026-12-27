@@ -116,6 +116,6 @@ public sealed class CheckoutService(
             $"{tier} membership",
             emailAddress, name,
             SuccessUrl: $"{baseUrl}/join/success.html",
-            CancelUrl: $"{baseUrl}/signup.html?cancelled=1"), ct);
+            CancelUrl: $"{baseUrl}/join/?cancelled=1"), ct); // join.js shows "Direct Debit set-up was cancelled"
     }
 }

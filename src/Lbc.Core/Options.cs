@@ -26,8 +26,16 @@ public sealed class SiteOptions
     /// <summary>Public base URL used in emails and gateway redirects, e.g. https://www.leicesterbhangraclasses.co.uk</summary>
     public string BaseUrl { get; set; } = "http://localhost:4280";
     public string BusinessName { get; set; } = "Leicester Bhangra Classes";
-    /// <summary>Inbox that receives enquiries and admin notifications.</summary>
+    /// <summary>
+    /// Inbox(es) that receive enquiries and admin notifications. Several addresses may be given, comma or
+    /// semicolon separated; the first is the public contact address shown to customers (<see cref="ContactEmail"/>).
+    /// </summary>
     public string AdminEmail { get; set; } = "info@leicesterbhangraclasses.co.uk";
+
+    /// <summary>The first address in <see cref="AdminEmail"/>: the only one customers ever see.</summary>
+    public string ContactEmail =>
+        (AdminEmail ?? "").Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .FirstOrDefault() ?? "";
     /// <summary>How many upcoming dates to offer for a Pay As You Go class.</summary>
     public int BookableWeeksAhead { get; set; } = 8;
 }
