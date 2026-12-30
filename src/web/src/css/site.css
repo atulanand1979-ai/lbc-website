@@ -43,13 +43,12 @@ a:hover { opacity: .85; }
 .city-strip__list { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px 16px; list-style: none; margin: 0 auto; padding-top: 14px; padding-bottom: 14px; }
 .city-strip a { display: block; border-radius: 6px; color: var(--white); text-decoration: none; text-align: center; transition: opacity .15s; }
 .city-strip a:hover { opacity: .7; }
-.city-strip img { width: 100%; height: auto; }
-.city-strip__name { display: none; font-size: 11px; font-weight: 700; }
+.city-strip img { width: auto; height: 50px; margin: 0 auto 6px; }
+.city-strip__name { display: block; font-size: 15px; font-weight: 700; line-height: 1.2; }
 @media (max-width: 900px) {
-  /* The words in the logos would be too small to read: show the lettering only, with the city as text */
-  .city-strip__list { grid-template-columns: repeat(4, 1fr); padding-top: 10px; padding-bottom: 10px; }
-  .city-strip img { width: auto; height: 34px; aspect-ratio: 398 / 181; object-fit: cover; object-position: top; margin: 0 auto 4px; }
-  .city-strip__name { display: block; }
+  .city-strip__list { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px 4px; padding-top: 10px; padding-bottom: 10px; }
+  .city-strip img { height: 32px; max-width: none; margin-bottom: 4px; }
+  .city-strip__name { font-size: clamp(10px, 3.1vw, 14px); }
 }
 .site-header { background: var(--black); position: sticky; top: 0; z-index: 20; border-bottom: 1px solid #2A2A2A; }
 .env-banner { background: #C62828; color: #fff; font-size: 13px; font-weight: 700; text-align: center; padding: 4px 12px; }
