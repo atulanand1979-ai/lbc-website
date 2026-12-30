@@ -105,9 +105,9 @@ public class FlowTests
 
         await app.Checkout.StartMembershipAsync(new("bronze", "leicester", "Raj", "raj@example.com", "07700900123", true));
         var req = Assert.IsType<RecurringPaymentRequest>(app.Gateway.Requests.Single());
-        Assert.Equal(2500, req.MonthlyAmountPence);
+        Assert.Equal(2500, req.AmountPence);
 
-        await app.Processor.HandleAsync(new PaymentEvent("evt_m1", PaymentEventType.RecurringStarted, req.Reference, "sub_1", PeriodEnd: app.Clock.Now.AddMonths(1)));
+        await app.Processor.HandleAsync(new PaymentEvent("evt_m1", PaymentEventType.RecurringStarted, req.Reference, "sub_1", PeriodEnd: app.Clock.Now.AddDays(28)));
         var m = app.Memberships.Items.Values.Single();
         Assert.Equal(MembershipStatus.Active, m.Status);
         Assert.Equal("sub_1", m.GatewayRecurringRef);

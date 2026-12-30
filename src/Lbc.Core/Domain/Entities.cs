@@ -60,6 +60,7 @@ public sealed class Membership
     /// <summary>Only used for Bronze (unlimited classes within one city).</summary>
     public string? HomeVenueSlug { get; set; }
     public MembershipStatus Status { get; set; } = MembershipStatus.Pending;
+    /// <summary>Price per billing period (every 4 weeks). The name dates from monthly billing; it is also the stored column.</summary>
     public int MonthlyPricePence { get; set; }
     /// <summary>The gateway's id for the recurring payment (subscription / mandate). Set once started.</summary>
     public string? GatewayRecurringRef { get; set; }

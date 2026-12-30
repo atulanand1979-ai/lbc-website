@@ -43,7 +43,7 @@ public sealed class FakePaymentGateway(IOptions<PaymentOptions> options, IOption
 
     /// <summary>Memberships go to a demo of the Direct Debit set-up step (/dev/fake-direct-debit.html).</summary>
     public Task<CheckoutSession> CreateRecurringCheckoutAsync(RecurringPaymentRequest r, CancellationToken ct = default) =>
-        Task.FromResult(Checkout("recurring", r.Reference, r.MonthlyAmountPence, r.Description, r.SuccessUrl, r.CancelUrl,
+        Task.FromResult(Checkout("recurring", r.Reference, r.AmountPence, r.Description, r.SuccessUrl, r.CancelUrl,
             page: "fake-direct-debit.html", extra: new() { ["name"] = r.CustomerName, ["email"] = r.CustomerEmail }));
 
     public Task CancelRecurringAsync(string gatewayRecurringRef, CancellationToken ct = default) => Task.CompletedTask;
@@ -60,7 +60,7 @@ public sealed class FakePaymentGateway(IOptions<PaymentOptions> options, IOption
         if (!Enum.TryParse<PaymentEventType>(p.Type, out var type)) return Task.FromResult<IReadOnlyList<PaymentEvent>>([]);
 
         DateTimeOffset? periodEnd = type is PaymentEventType.RecurringStarted or PaymentEventType.RecurringRenewed
-            ? DateTimeOffset.UtcNow.AddMonths(1) : null;
+            ? DateTimeOffset.UtcNow.AddDays(7 * MembershipBilling.IntervalWeeks) : null;
         var gatewayRef = type == PaymentEventType.OneOffPaid ? $"fake_pay_{p.EventId}" : $"fake_sub_{Lbc.Core.Services.Ids.Sha256(p.Reference)[..16]}";
         return Task.FromResult<IReadOnlyList<PaymentEvent>>([new PaymentEvent(p.EventId, type, p.Reference, gatewayRef, p.AmountPence, periodEnd)]);
     }

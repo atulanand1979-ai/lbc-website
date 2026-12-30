@@ -202,11 +202,11 @@ function renderMembers() {
     (!q || m.name.toLowerCase().includes(q) || m.email.includes(q)));
   const live = memberships.filter((m) => m.status === "Active" || m.status === "PastDue");
   document.getElementById("members-summary").textContent =
-    `${live.length} live memberships · ${money(live.reduce((s, m) => s + m.monthlyPricePence, 0))} per month`;
+    `${live.length} live memberships · ${money(live.reduce((s, m) => s + m.monthlyPricePence, 0))} every 4 weeks`;
   document.getElementById("members-out").innerHTML = rows.length ? `<div class="table-wrap"><table class="data">
     <thead><tr><th>Member</th><th>Tier</th><th>Home</th><th>Status</th><th>Next payment</th><th></th></tr></thead><tbody>
     ${rows.map((m) => `<tr><td><b>${esc(m.name)}</b><br><span class="small muted">${esc(m.email)} · ${esc(m.phone)}</span></td>
-      <td>${esc(m.tier)}<br><span class="small muted">${money(m.monthlyPricePence)}/mo</span></td>
+      <td>${esc(m.tier)}<br><span class="small muted">${money(m.monthlyPricePence)} every 4 weeks</span></td>
       <td>${esc(m.homeVenueCity || "-")}</td><td><span class="status status--${esc(m.status)}">${esc(m.status)}</span></td>
       <td class="small">${m.currentPeriodEnd && m.status !== "Cancelled" ? esc(fmtDate(m.currentPeriodEnd)) : "-"}</td>
       <td><div class="btn-row">${m.tier === "Bronze" && m.status !== "Cancelled" ? `<button class="btn btn--small" data-home="${esc(m.id)}">Change home</button>` : ""}
@@ -219,7 +219,7 @@ document.getElementById("members-out").addEventListener("click", async (e) => {
   if (!t) return;
   const m = memberships.find((x) => x.id === (t.dataset.home || t.dataset.cancel));
   if (t.dataset.cancel) {
-    if (!confirm(`Cancel ${m.name}'s ${m.tier} membership? This stops their monthly payments.`)) return;
+    if (!confirm(`Cancel ${m.name}'s ${m.tier} membership? This stops their payments.`)) return;
     try { await api(`manage/memberships/${encodeURIComponent(m.id)}/cancel`, { method: "POST", body: {} }); await loadMembers(); }
     catch (err) { alert(err.message); }
   } else if (t.dataset.home) {

@@ -59,9 +59,9 @@ public class GoCardlessTests
         Assert.Equal("https://pay-sandbox.gocardless.com/flow/BRF1", session.RedirectUrl);
         var br = JsonNode.Parse(api.Requests[0].Body!)!["billing_requests"]!;
         Assert.Equal("bacs", br["mandate_request"]!["scheme"]!.GetValue<string>());
-        Assert.Equal("Bronze membership: £25 per month", br["mandate_request"]!["description"]!.GetValue<string>());
+        Assert.Equal("Bronze membership: £25 every 4 weeks", br["mandate_request"]!["description"]!.GetValue<string>());
         Assert.Equal("MS|m1", br["metadata"]!["lbc_ref"]!.GetValue<string>());
-        Assert.Equal("2500", br["metadata"]!["lbc_amount"]!.GetValue<string>());
+        Assert.Equal("2500", br["metadata"]!["lbc_amount_4w"]!.GetValue<string>());
         var flow = JsonNode.Parse(api.Requests[1].Body!)!["billing_request_flows"]!;
         Assert.Equal("BRQ1", flow["links"]!["billing_request"]!.GetValue<string>());
         Assert.Equal("Aman Singh", flow["prefilled_customer"]!["given_name"]!.GetValue<string>());
@@ -75,11 +75,13 @@ public class GoCardlessTests
         await Assert.ThrowsAsync<InvalidWebhookException>(() => Gateway(new StubApi()).ParseWebhookAsync(req));
     }
 
-    [Fact]
-    public async Task Fulfilled_billing_request_starts_monthly_subscription_once()
+    [Theory]
+    [InlineData("lbc_amount_4w", "weekly", 4)]
+    [InlineData("lbc_amount", "monthly", 1)] // agreed to monthly before the move to 4-weekly billing
+    public async Task Fulfilled_billing_request_starts_subscription_once(string amountKey, string unit, int interval)
     {
         var api = new StubApi()
-            .On("GET /billing_requests/BRQ1", new { billing_requests = new { id = "BRQ1", metadata = new { lbc_ref = "MS|m1", lbc_amount = "3500", lbc_name = "Silver" }, links = new { mandate_request_mandate = "MD1" } } })
+            .On("GET /billing_requests/BRQ1", new { billing_requests = new { id = "BRQ1", metadata = new Dictionary<string, string> { ["lbc_ref"] = "MS|m1", [amountKey] = "3500", ["lbc_name"] = "Silver" }, links = new { mandate_request_mandate = "MD1" } } })
             .On("POST /subscriptions", new { subscriptions = new { id = "SB1" } });
 
         var events = await Gateway(api).ParseWebhookAsync(Webhook(
@@ -90,14 +92,14 @@ public class GoCardlessTests
         var create = api.Requests.Single(r => r.Key == "POST /subscriptions");
         Assert.Equal("lbc-sub-MD1", create.IdempotencyKey);
         var sub = JsonNode.Parse(create.Body!)!["subscriptions"]!;
-        Assert.Equal((3500, "monthly", "MD1"), (sub["amount"]!.GetValue<int>(), sub["interval_unit"]!.GetValue<string>(), sub["links"]!["mandate"]!.GetValue<string>()));
+        Assert.Equal((3500, unit, interval, "MD1"), (sub["amount"]!.GetValue<int>(), sub["interval_unit"]!.GetValue<string>(), sub["interval"]!.GetValue<int>(), sub["links"]!["mandate"]!.GetValue<string>()));
     }
 
     [Fact]
     public async Task Retried_fulfilment_reuses_the_existing_subscription()
     {
         var api = new StubApi()
-            .On("GET /billing_requests/BRQ1", new { billing_requests = new { metadata = new { lbc_ref = "MS|m1", lbc_amount = "2500" }, links = new { mandate_request_mandate = "MD1" } } })
+            .On("GET /billing_requests/BRQ1", new { billing_requests = new { metadata = new { lbc_ref = "MS|m1", lbc_amount_4w = "2500" }, links = new { mandate_request_mandate = "MD1" } } })
             .On("POST /subscriptions", new { error = new { message = "conflict", errors = new[] { new { reason = "idempotent_creation_conflict", links = new { conflicting_resource_id = "SB1" } } } } }, HttpStatusCode.Conflict);
 
         var e = Assert.Single(await Gateway(api).ParseWebhookAsync(Webhook(
@@ -105,14 +107,16 @@ public class GoCardlessTests
         Assert.Equal("SB1", e.GatewayRef);
     }
 
-    [Fact]
-    public async Task Payment_and_cancellation_events_map_to_membership_events()
+    [Theory]
+    [InlineData("weekly", 4, "2027-01-01")]
+    [InlineData("monthly", 1, "2027-01-04")] // older subscriptions stay monthly
+    public async Task Payment_and_cancellation_events_map_to_membership_events(string unit, int interval, string nextPayment)
     {
         var api = new StubApi()
             .On("GET /payments/PM1", new { payments = new { amount = 2500, charge_date = "2026-12-04", links = new { subscription = "SB1" } } })
             .On("GET /payments/PM2", new { payments = new { amount = 2500, charge_date = "2027-01-04", links = new { subscription = "SB1" } } })
             .On("GET /payments/PM3", new { payments = new { amount = 750, links = new { mandate = "MD9" } } })
-            .On("GET /subscriptions/SB1", new { subscriptions = new { metadata = new { lbc_ref = "MS|m1" } } })
+            .On("GET /subscriptions/SB1", new { subscriptions = new { interval_unit = unit, interval, metadata = new { lbc_ref = "MS|m1" } } })
             .On("GET /mandates/MD1", new { mandates = new { metadata = new { lbc_ref = "MS|m1" } } });
 
         var events = await Gateway(api).ParseWebhookAsync(Webhook(
@@ -128,7 +132,7 @@ public class GoCardlessTests
              ("EV5", PaymentEventType.RecurringCancelled), ("EV6", PaymentEventType.RecurringCancelled)],
             events.Select(e => (e.EventId, e.Type)));
         Assert.All(events, e => Assert.Equal("MS|m1", e.Reference));
-        Assert.Equal(new DateTimeOffset(2027, 1, 4, 0, 0, 0, TimeSpan.Zero), events[0].PeriodEnd);
+        Assert.Equal(new DateTimeOffset(DateOnly.Parse(nextPayment).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero), events[0].PeriodEnd);
         Assert.Null(events[3].GatewayRef); // mandate event keeps the stored subscription id
     }
 

@@ -11,7 +11,7 @@ public interface IPaymentGateway
     /// <summary>One-off payment (Pay As You Go class).</summary>
     Task<CheckoutSession> CreateOneOffCheckoutAsync(OneOffPaymentRequest request, CancellationToken ct = default);
 
-    /// <summary>Monthly recurring payment (membership).</summary>
+    /// <summary>Recurring payment (membership), taken every <see cref="MembershipBilling.IntervalWeeks"/> weeks.</summary>
     Task<CheckoutSession> CreateRecurringCheckoutAsync(RecurringPaymentRequest request, CancellationToken ct = default);
 
     Task CancelRecurringAsync(string gatewayRecurringRef, CancellationToken ct = default);
@@ -20,7 +20,7 @@ public interface IPaymentGateway
     /// Verifies the webhook's signature and maps it to normalised events (a provider may batch several
     /// events in one webhook). Event types we don't use are left out. Throws <see cref="InvalidWebhookException"/>
     /// if the signature is invalid. May call the provider (e.g. to look up our reference, or to start the
-    /// monthly collection once a Direct Debit mandate exists); such calls must be idempotent because webhooks are retried.
+    /// regular collection once a Direct Debit mandate exists); such calls must be idempotent because webhooks are retried.
     /// </summary>
     Task<IReadOnlyList<PaymentEvent>> ParseWebhookAsync(WebhookRequest request, CancellationToken ct = default);
 }
@@ -31,8 +31,16 @@ public sealed record OneOffPaymentRequest(
     string CustomerEmail, string CustomerName, string SuccessUrl, string CancelUrl);
 
 public sealed record RecurringPaymentRequest(
-    string Reference, int MonthlyAmountPence, string Description,
+    string Reference, int AmountPence, string Description,
     string CustomerEmail, string CustomerName, string SuccessUrl, string CancelUrl);
+
+/// <summary>How often memberships are charged. The page copy says the same in text, so keep them in step.</summary>
+public static class MembershipBilling
+{
+    public const int IntervalWeeks = 4;
+    /// <summary>Follows a price: "£25 every 4 weeks".</summary>
+    public const string Label = "every 4 weeks";
+}
 
 public sealed record CheckoutSession(string RedirectUrl, string? GatewaySessionRef);
 

@@ -1,4 +1,4 @@
-// Membership sign-up: choose tier (+ home location for Bronze) -> details -> pay monthly.
+// Membership sign-up: choose tier (+ home location for Bronze) -> details -> pay every 4 weeks.
 import { api, esc, getConfig, handleSubmit, money, mountCaptcha, showMessage } from "./api.js";
 
 const form = document.getElementById("join-form");
@@ -23,7 +23,7 @@ async function update() {
   const { prices } = await getConfig();
   const pence = prices?.[`${tier}Pence`];
   summary.innerHTML = `<span>${esc(TIERS[tier].name)} membership<br><span class="muted">${esc(TIERS[tier].text)}</span></span>
-    <span class="summary__price">${pence ? `${money(pence)}<span class="price-card__per"> /month</span>` : ""}</span>`;
+    <span class="summary__price">${pence ? `${money(pence)}<span class="price-card__per"> every 4 weeks</span>` : ""}</span>`;
   summary.hidden = false;
 }
 

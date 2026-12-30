@@ -51,7 +51,7 @@ form.addEventListener("submit", (e) => {
     ["Account holder", form.holder.value.trim()],
     ["Sort code", `${s.slice(0, 2)}-${s.slice(2, 4)}-${s.slice(4)}`],
     ["Account number", `••••${digits(form.account.value).slice(-4)}`],
-    ["Amount", `${money(amountPence)} every month`],
+    ["Amount", `${money(amountPence)} every 4 weeks`],
   ];
   const dl = $("dd-summary");
   dl.replaceChildren(...rows.flatMap(([k, v]) => {

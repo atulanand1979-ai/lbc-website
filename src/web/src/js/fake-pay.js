@@ -4,9 +4,9 @@ const q = new URLSearchParams(location.search);
 const kind = q.get("kind"), reference = q.get("ref"), amountPence = Number(q.get("amount"));
 const isSafe = (u) => { try { return new URL(u, location.origin).origin === location.origin; } catch { return false; } };
 document.getElementById("fp-desc").textContent = q.get("desc") || "";
-document.getElementById("fp-amount").textContent = money(amountPence) + (kind === "recurring" ? " /month" : "");
+document.getElementById("fp-amount").textContent = money(amountPence) + (kind === "recurring" ? " every 4 weeks" : "");
 const buttons = kind === "recurring"
-  ? [["start", "Pay & start membership"], ["renew", "Simulate monthly renewal"], ["fail", "Simulate failed payment"], ["cancel", "Simulate cancellation at provider"]]
+  ? [["start", "Pay & start membership"], ["renew", "Simulate renewal"], ["fail", "Simulate failed payment"], ["cancel", "Simulate cancellation at provider"]]
   : [["pay", "Pay now"]];
 const box = document.getElementById("fp-buttons");
 box.innerHTML = buttons.map(([o, l], i) => `<button class="btn ${i === 0 ? "btn--yellow-outline" : ""}" data-o="${o}">${esc(l)}</button>`).join("")

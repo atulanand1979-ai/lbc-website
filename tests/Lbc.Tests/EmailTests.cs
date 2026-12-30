@@ -44,6 +44,7 @@ public class EmailTests
 
         Assert.Equal("Payment failed: Sam Kaur (Bronze membership)", m.AdminCopySubject);
         Assert.Contains("£25 Direct Debit payment", m.AdminCopyHtml);
+        Assert.Contains("£25 every 4 weeks", m.AdminCopyHtml);
         Assert.Contains("07700900000", m.AdminCopyHtml);
         Assert.Contains("What to do", m.AdminCopyHtml);
         Assert.DoesNotContain("What to do", m.HtmlBody);

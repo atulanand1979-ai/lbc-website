@@ -1,6 +1,7 @@
 using System.Net;
 using Lbc.Core.Abstractions;
 using Lbc.Core.Domain;
+using Lbc.Core.Payments;
 
 namespace Lbc.Core.Services;
 
@@ -68,13 +69,13 @@ public static class EmailTemplates
             : $"<p>Create your account to view your membership any time:</p>{Button(setPasswordUrl, "Create my account")}<p style=\"font-size:13px;color:#454545\">This link expires in 7 days.</p>";
         var body = $"""
             <p>Hi {E(user.Name)}, welcome to the LBC family!</p>
-            <p><b>{membership.Tier} membership</b>: {Money.Format(membership.MonthlyPricePence)} per month.<br>{scope}</p>
+            <p><b>{membership.Tier} membership</b>: {Money.Format(membership.MonthlyPricePence)} {MembershipBilling.Label}.<br>{scope}</p>
             <p>No need to book. Just turn up and give your name to the teacher.</p>
             """;
         var adminBody = AdminNotice(
             $"<p>{E(user.Name)} has set up a Direct Debit and is now a {membership.Tier} member.</p>",
             [("Customer", E(user.Name)), ("Email", E(user.Email)), ("Phone", E(user.Phone)),
-             ("Membership", $"{membership.Tier}, {Money.Format(membership.MonthlyPricePence)} per month by Direct Debit"),
+             ("Membership", $"{membership.Tier}, {Money.Format(membership.MonthlyPricePence)} {MembershipBilling.Label} by Direct Debit"),
              ("Covers", scope)],
             "<p>Members don't book. They'll show on the register for the classes their membership covers. We've emailed them a welcome.</p>");
         return new(user.Email, $"Welcome to your {membership.Tier} membership", Layout(site.BusinessName, "Membership active", body + account))
@@ -87,13 +88,13 @@ public static class EmailTemplates
     public static EmailMessage MembershipPaymentFailed(SiteOptions site, User user, Membership membership)
     {
         var body = $"""
-            <p>Hi {E(user.Name)}, we couldn't take this month's payment for your {membership.Tier} membership.</p>
+            <p>Hi {E(user.Name)}, we couldn't take the latest payment for your {membership.Tier} membership.</p>
             <p>Please check your payment details or get in touch with us at <a href="mailto:{E(site.ContactEmail)}">{E(site.ContactEmail)}</a>.</p>
             """;
         var adminBody = AdminNotice(
-            $"<p>We couldn't take this month's {Money.Format(membership.MonthlyPricePence)} Direct Debit payment for {E(user.Name)}'s {membership.Tier} membership.</p>",
+            $"<p>We couldn't take the latest {Money.Format(membership.MonthlyPricePence)} Direct Debit payment for {E(user.Name)}'s {membership.Tier} membership.</p>",
             [("Customer", E(user.Name)), ("Email", E(user.Email)), ("Phone", E(user.Phone)),
-             ("Membership", $"{membership.Tier}, {Money.Format(membership.MonthlyPricePence)} per month")],
+             ("Membership", $"{membership.Tier}, {Money.Format(membership.MonthlyPricePence)} {MembershipBilling.Label}")],
             $"""
             <p>Their membership now shows as <b>PastDue</b> in the admin area. They still appear on class registers until it's cancelled. We've emailed {E(user.Name)} asking them to check their payment details.</p>
             <p><b>What to do:</b> get in touch with them (reply to this email to write to them), and check the payment in GoCardless. If they want to stop, cancel the membership in the admin area.</p>

@@ -12,11 +12,11 @@ using Microsoft.Extensions.Options;
 namespace Lbc.Infrastructure.Payments;
 
 /// <summary>
-/// GoCardless (Bacs Direct Debit) for monthly memberships, using the REST API directly.
+/// GoCardless (Bacs Direct Debit) for memberships charged every 4 weeks, using the REST API directly.
 /// <list type="number">
 /// <item>Checkout: create a Billing Request (mandate only) + Billing Request Flow and send the customer to
-///   GoCardless's hosted page. Our reference and the monthly amount travel in the request's metadata.</item>
-/// <item>Webhook <c>billing_requests.fulfilled</c>: the mandate exists, so we create the monthly Subscription
+///   GoCardless's hosted page. Our reference and the amount travel in the request's metadata.</item>
+/// <item>Webhook <c>billing_requests.fulfilled</c>: the mandate exists, so we create the 4-weekly Subscription
 ///   (idempotency key = mandate id, so retries never create two) and report <see cref="PaymentEventType.RecurringStarted"/>.</item>
 /// <item><c>payments.confirmed</c> → renewed; <c>payments.failed/charged_back/late_failure_settled</c> → failed;
 ///   <c>subscriptions.cancelled/finished</c> and <c>mandates.cancelled/failed/expired</c> → cancelled.</item>
@@ -27,7 +27,9 @@ namespace Lbc.Infrastructure.Payments;
 public sealed class GoCardlessPaymentGateway : IPaymentGateway
 {
     public const string SignatureHeader = "webhook-signature";
-    private const string RefKey = "lbc_ref", AmountKey = "lbc_amount", NameKey = "lbc_name";
+    // GoCardless allows at most 3 metadata keys, so the amount's key also says how often it is charged.
+    // MonthlyAmountKey: requests made before the move to 4-weekly billing, where the customer agreed to monthly.
+    private const string RefKey = "lbc_ref", AmountKey = "lbc_amount_4w", MonthlyAmountKey = "lbc_amount", NameKey = "lbc_name";
 
     private readonly HttpClient http;
     private readonly GoCardlessOptions options;
@@ -52,7 +54,7 @@ public sealed class GoCardlessPaymentGateway : IPaymentGateway
         var metadata = new JsonObject
         {
             [RefKey] = r.Reference,
-            [AmountKey] = r.MonthlyAmountPence.ToString(),
+            [AmountKey] = r.AmountPence.ToString(),
             [NameKey] = Truncate(r.Description, 255),
         };
         var billingRequest = await SendAsync(HttpMethod.Post, "billing_requests", new JsonObject
@@ -64,7 +66,7 @@ public sealed class GoCardlessPaymentGateway : IPaymentGateway
                     ["scheme"] = "bacs",
                     // Shown at the top of GoCardless's page; Bacs can't attach the subscription itself to the
                     // billing request (subscription_request: request_type_not_supported_by_scheme, checked in sandbox).
-                    ["description"] = Truncate($"{r.Description}: {Money.Format(r.MonthlyAmountPence)} per month", 255),
+                    ["description"] = Truncate($"{r.Description}: {Money.Format(r.AmountPence)} {MembershipBilling.Label}", 255),
                     ["metadata"] = new JsonObject { [RefKey] = r.Reference },
                 },
                 ["metadata"] = metadata,
@@ -135,10 +137,11 @@ public sealed class GoCardlessPaymentGateway : IPaymentGateway
                 var reference = br["metadata"]?[RefKey]?.GetValue<string>();
                 var mandateId = br["links"]?["mandate_request_mandate"]?.GetValue<string>();
                 if (reference is null || mandateId is null) return Ignore(id, "billing request without our reference or mandate");
-                if (!int.TryParse(br["metadata"]?[AmountKey]?.GetValue<string>(), out var amount) || amount <= 0)
+                var fourWeekly = br["metadata"]?[AmountKey]?.GetValue<string>();
+                if (!int.TryParse(fourWeekly ?? br["metadata"]?[MonthlyAmountKey]?.GetValue<string>(), out var amount) || amount <= 0)
                     throw new InvalidOperationException($"Billing request {Link("billing_request")} has no amount in its metadata.");
                 var name = br["metadata"]?[NameKey]?.GetValue<string>() ?? "Membership";
-                var subscriptionId = await CreateSubscriptionAsync(mandateId, reference, amount, name, ct);
+                var subscriptionId = await CreateSubscriptionAsync(mandateId, reference, amount, monthly: fourWeekly is null, name, ct);
                 return new PaymentEvent(id, PaymentEventType.RecurringStarted, reference, subscriptionId, amount);
             }
 
@@ -147,20 +150,21 @@ public sealed class GoCardlessPaymentGateway : IPaymentGateway
                 var payment = (await GetAsync($"payments/{Id("payment")}", ct))["payments"]!;
                 var subscriptionId = payment["links"]?["subscription"]?.GetValue<string>();
                 if (subscriptionId is null) return Ignore(id, "payment not from a subscription");
-                var reference = await SubscriptionReferenceAsync(subscriptionId, ct);
+                var subscription = await SubscriptionAsync(subscriptionId, ct);
+                var reference = Reference(subscription);
                 if (reference is null) return Ignore(id, "subscription without our reference");
                 var amount = payment["amount"]?.GetValue<int>();
                 if (action != "confirmed")
                     return new PaymentEvent(id, PaymentEventType.RecurringFailed, reference, subscriptionId, amount);
                 DateTimeOffset? periodEnd = DateOnly.TryParse(payment["charge_date"]?.GetValue<string>(), out var charged)
-                    ? new DateTimeOffset(charged.AddMonths(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero) : null;
+                    ? new DateTimeOffset(NextCharge(charged, subscription).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero) : null;
                 return new PaymentEvent(id, PaymentEventType.RecurringRenewed, reference, subscriptionId, amount, periodEnd);
             }
 
             case ("subscriptions", "cancelled" or "finished"):
             {
                 var subscriptionId = Link("subscription") ?? throw new InvalidOperationException($"GoCardless event {id} has no subscription link.");
-                var reference = await SubscriptionReferenceAsync(subscriptionId, ct);
+                var reference = Reference(await SubscriptionAsync(subscriptionId, ct));
                 return reference is null ? Ignore(id, "subscription without our reference")
                     : new PaymentEvent(id, PaymentEventType.RecurringCancelled, reference, subscriptionId);
             }
@@ -185,7 +189,7 @@ public sealed class GoCardlessPaymentGateway : IPaymentGateway
         return null;
     }
 
-    private async Task<string> CreateSubscriptionAsync(string mandateId, string reference, int amountPence, string name, CancellationToken ct)
+    private async Task<string> CreateSubscriptionAsync(string mandateId, string reference, int amountPence, bool monthly, string name, CancellationToken ct)
     {
         try
         {
@@ -195,7 +199,8 @@ public sealed class GoCardlessPaymentGateway : IPaymentGateway
                 {
                     ["amount"] = amountPence,
                     ["currency"] = "GBP",
-                    ["interval_unit"] = "monthly",
+                    ["interval_unit"] = monthly ? "monthly" : "weekly",
+                    ["interval"] = monthly ? 1 : MembershipBilling.IntervalWeeks,
                     ["name"] = name,
                     ["metadata"] = new JsonObject { [RefKey] = reference },
                     ["links"] = new JsonObject { ["mandate"] = mandateId },
@@ -209,8 +214,16 @@ public sealed class GoCardlessPaymentGateway : IPaymentGateway
         }
     }
 
-    private async Task<string?> SubscriptionReferenceAsync(string subscriptionId, CancellationToken ct) =>
-        (await GetAsync($"subscriptions/{Uri.EscapeDataString(subscriptionId)}", ct))["subscriptions"]?["metadata"]?[RefKey]?.GetValue<string>();
+    private async Task<JsonNode?> SubscriptionAsync(string subscriptionId, CancellationToken ct) =>
+        (await GetAsync($"subscriptions/{Uri.EscapeDataString(subscriptionId)}", ct))["subscriptions"];
+
+    private static string? Reference(JsonNode? subscription) => subscription?["metadata"]?[RefKey]?.GetValue<string>();
+
+    /// <summary>Uses the subscription's own interval, because older subscriptions are still monthly.</summary>
+    private static DateOnly NextCharge(DateOnly charged, JsonNode? subscription) =>
+        subscription?["interval_unit"]?.GetValue<string>() == "monthly"
+            ? charged.AddMonths(1)
+            : charged.AddDays(7 * MembershipBilling.IntervalWeeks);
 
     private Task<JsonNode> GetAsync(string path, CancellationToken ct) => SendAsync(HttpMethod.Get, path, null, null, ct);
 
