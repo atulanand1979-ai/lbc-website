@@ -14,7 +14,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-{% if not isLive %}<div class="env-banner">DEV: test site, not for real bookings</div>
+{% if not isLive %}<div class="env-banner">{{ envName }}: test site, not for real bookings</div>
 {% endif %}{% if not (page.url or "").startsWith("/admin") and not (page.url or "").startsWith("/dev") %}{% include "city-strip.njk" %}{% endif %}
 <header class="site-header">
   <div class="topbar">
@@ -28,9 +28,8 @@
     </div>
   </div>
   <div class="container masthead">
-    <a href="/" class="brand" aria-label="{{ site.name }} home">
-      <span class="brand__badge">LBC</span>
-      <span class="brand__text"><span class="brand__name">Leicester Bhangra</span><span class="brand__sub">Classes</span></span>
+    <a href="/" class="brand" aria-label="Bhangra Classes home">
+      Bhangra <span class="hl">Classes</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
       <span class="nav-toggle__bars" aria-hidden="true"></span><span class="sr-only">Menu</span>

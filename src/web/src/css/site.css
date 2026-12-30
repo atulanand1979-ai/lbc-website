@@ -58,11 +58,7 @@ a:hover { opacity: .85; }
 .topbar__contact { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .topbar .topbar__account { text-decoration: underline; text-underline-offset: 3px; }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; padding-top: 14px; padding-bottom: 14px; }
-.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
-.brand__badge { width: 52px; height: 52px; border-radius: 999px; background: var(--yellow); color: var(--black); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 22px; }
-.brand__text { display: flex; flex-direction: column; line-height: 1; }
-.brand__name { font-family: var(--display); font-size: 22px; color: var(--white); text-transform: uppercase; letter-spacing: .02em; }
-.brand__sub { font-size: 12px; font-weight: 800; color: var(--yellow); letter-spacing: .32em; text-transform: uppercase; margin-top: 4px; }
+.brand { font-family: var(--display); font-size: 30px; line-height: 1; letter-spacing: .02em; text-transform: uppercase; color: var(--white); text-decoration: none; white-space: nowrap; flex-shrink: 0; }
 .main-nav { display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; }
 .main-nav a { color: var(--white); text-decoration: none; font-size: 16px; font-weight: 600; padding: 12px 8px; border-bottom: 3px solid transparent; white-space: nowrap; }
 .main-nav a[aria-current="page"] { color: var(--yellow); font-weight: 800; border-bottom-color: var(--yellow); }
@@ -125,8 +121,8 @@ h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.05; }
 /* ---------- Hero ---------- */
 .hero { background: var(--black); padding: 72px 0 88px; }
 .hero__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; }
-.hero__copy { flex: 1 1 520px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
-.hero__media { flex: 1 1 420px; }
+.hero__copy { flex: 1 1 400px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+.hero__media { flex: 1.6 1 600px; }
 .page-hero { background: var(--black); padding: 72px 0; }
 .page-hero__inner { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; max-width: 900px; }
 
@@ -333,9 +329,7 @@ dialog::backdrop { background: rgb(11 11 11 / .6); }
   /* Header: drop the yellow top bar (My account, phone and email are in the menu and footer) */
   .topbar { display: none; }
   .masthead { padding-top: 10px; padding-bottom: 10px; }
-  .brand__badge { width: 40px; height: 40px; font-size: 17px; }
-  .brand__name { font-size: 19px; }
-  .brand__sub { font-size: 11px; }
+  .brand { font-size: 26px; }
   .nav-toggle { width: 46px; height: 44px; }
   .masthead .masthead__cta { display: none; } /* no room beside the logo; Sign Up is in the menu */
 
