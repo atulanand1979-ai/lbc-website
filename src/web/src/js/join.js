@@ -11,7 +11,7 @@ const params = new URLSearchParams(location.search);
 const TIERS = {
   bronze: { name: "Bronze", text: "Unlimited Beginners classes within one city." },
   silver: { name: "Silver", text: "Unlimited Beginners classes across all locations." },
-  gold: { name: "Gold", text: "Unlimited Beginners and advanced classes across all locations, plus Gold perks. 9-month minimum membership." },
+  gold: { name: "Gold", text: "Unlimited Beginners and advanced classes across all locations, plus Gold perks. VIP party ticket after 9 months' membership." },
 };
 
 async function update() {
