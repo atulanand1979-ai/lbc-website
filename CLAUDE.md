@@ -186,3 +186,4 @@ Entries before 2026-12-21 that say "live" mean the original site, which is now *
 - 2026-12-31 — "Leicester"/"LBC" dropped from the footer, tab titles, tab icon and emails ("Bhangra Classes"). Shop: "Coming soon" wording and the jumper removed, "Rep the BC family". The logo uploaded to GoCardless probably still has the old yellow circle (left for now, developer's choice).
 - 2026-12-31 — Sign Up packages rewritten to the client's final text: Super 12 tick box (cards and Join form, saved and shown to admin), VIP party ticket on Gold only, 9-month minimum on Gold. Charity page matched. Test added.
 - 2026-12-31 — Packages corrected from the client's answers: Bronze and Silver say Beginners, Bronze pays extra for Intermediate, Gold's 9 months is the condition for the VIP ticket instead of a minimum term (June 2027 and 6-month conditions removed).
+- 2026-12-31 — Medal emojis removed from the Bronze, Silver and Gold cards on Sign Up (developer's request).
