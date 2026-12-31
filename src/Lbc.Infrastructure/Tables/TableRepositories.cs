@@ -193,7 +193,7 @@ public sealed class MembershipRepository(TableStore store) : IMembershipReposito
         {
             ["Email"] = m.Email, ["Tier"] = m.Tier.ToString(), ["HomeVenueSlug"] = m.HomeVenueSlug, ["Status"] = m.Status.ToString(),
             ["MonthlyPricePence"] = m.MonthlyPricePence, ["GatewayRecurringRef"] = m.GatewayRecurringRef,
-            ["CurrentPeriodEnd"] = m.CurrentPeriodEnd, ["CreatedAt"] = m.CreatedAt, ["CancelledAt"] = m.CancelledAt,
+            ["CurrentPeriodEnd"] = m.CurrentPeriodEnd, ["CreatedAt"] = m.CreatedAt, ["CancelledAt"] = m.CancelledAt, ["Super12"] = m.Super12,
         }, TableUpdateMode.Replace, ct);
 
     private static Membership Map(TableEntity e) => new()
@@ -202,6 +202,7 @@ public sealed class MembershipRepository(TableStore store) : IMembershipReposito
         Status = e.Enum<MembershipStatus>("Status"), MonthlyPricePence = e.GetInt32("MonthlyPricePence") ?? 0,
         GatewayRecurringRef = e.GetString("GatewayRecurringRef"), CurrentPeriodEnd = e.GetDateTimeOffset("CurrentPeriodEnd"),
         CreatedAt = e.GetDateTimeOffset("CreatedAt") ?? default, CancelledAt = e.GetDateTimeOffset("CancelledAt"),
+        Super12 = e.GetBoolean("Super12") ?? false,
     };
 }
 

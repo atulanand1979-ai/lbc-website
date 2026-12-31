@@ -59,6 +59,8 @@ public sealed class Membership
     public MembershipTier Tier { get; set; }
     /// <summary>Only used for Bronze (unlimited classes within one city).</summary>
     public string? HomeVenueSlug { get; set; }
+    /// <summary>Asked to be considered for the Super 12 team when joining. Not a place on the team: the captain chooses.</summary>
+    public bool Super12 { get; set; }
     public MembershipStatus Status { get; set; } = MembershipStatus.Pending;
     /// <summary>Price per billing period (every 4 weeks). The name dates from monthly billing; it is also the stored column.</summary>
     public int MonthlyPricePence { get; set; }

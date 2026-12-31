@@ -183,9 +183,14 @@ h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.05; }
 .price-card--gold .muted { color: var(--muted-on-dark); }
 .price-card__badge { position: absolute; top: -14px; right: 20px; background: var(--yellow); color: var(--black); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 4px; }
 .price-card__name { font-family: var(--display); font-size: 34px; text-transform: uppercase; line-height: 1; }
+.price-card__tag { font-size: 18px; font-weight: 800; line-height: 1.25; }
+.pricing__title { font-size: 26px; }
 .price-card__price { font-family: var(--display); font-size: 56px; line-height: 1; }
 .price-card__per { font-size: 15px; font-weight: 700; }
 .price-card .checklist { flex: 1; font-size: 15px; }
+.checklist .checklist__option::before { content: none; }
+.checklist__option label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.checklist__option input { flex: 0 0 22px; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--yellow); }
 .price-card .btn { width: 100%; }
 #membership-terms { scroll-margin-top: 160px; }
 

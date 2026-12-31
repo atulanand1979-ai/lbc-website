@@ -9,7 +9,7 @@ public sealed record BookingDto(string Id, string Date, string ClassLabel, strin
 
 public sealed record MembershipDto(
     string Id, string Email, string Name, string Phone, string Tier, string? HomeVenueSlug, string? HomeVenueCity,
-    string Status, int MonthlyPricePence, string? CurrentPeriodEnd, string CreatedAt);
+    string Status, int MonthlyPricePence, string? CurrentPeriodEnd, string CreatedAt, bool Super12);
 
 public sealed record RegisterClassDto(ClassDto Class, IReadOnlyList<BookingDto> PayAsYouGo);
 
@@ -142,5 +142,5 @@ public sealed class MemberAdminService(
     private static MembershipDto ToDto(Membership m, User? u, IReadOnlyDictionary<string, Venue> venueLookup) => new(
         m.Id, m.Email, u?.Name ?? "", u?.Phone ?? "", m.Tier.ToString(), m.HomeVenueSlug,
         m.HomeVenueSlug is not null && venueLookup.TryGetValue(m.HomeVenueSlug, out var v) ? v.City : null,
-        m.Status.ToString(), m.MonthlyPricePence, m.CurrentPeriodEnd?.ToString("O"), m.CreatedAt.ToString("O"));
+        m.Status.ToString(), m.MonthlyPricePence, m.CurrentPeriodEnd?.ToString("O"), m.CreatedAt.ToString("O"), m.Super12);
 }

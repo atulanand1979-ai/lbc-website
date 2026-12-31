@@ -3,7 +3,7 @@ layout: layouts/base.njk
 title: Sign Up
 permalink: /signup/
 description: Join a weekly Bhangra class. Pay As You Go from £7.50 or memberships from £25 every 4 weeks. Plus one-to-one coaching and private group sessions.
-scripts: ["/js/enquiry.js"]
+scripts: ["/js/enquiry.js", "/js/signup.js"]
 ---
 <section class="page-hero">
   <div class="container page-hero__inner">
@@ -28,6 +28,7 @@ scripts: ["/js/enquiry.js"]
         <p>Join us at one of our <a href="/locations/">class locations</a> or choose a membership to enjoy more classes and exclusive benefits. Members don't need to book. Just turn up and give your name to the teacher.</p>
       </div>
     </div>
+    <h3 class="pricing__title">Find the membership that fits you</h3>
     <div class="pricing">
       <div class="price-card">
         <span class="price-card__name">Pay As You Go</span>
@@ -37,47 +38,49 @@ scripts: ["/js/enquiry.js"]
         <a class="btn btn--yellow-outline" href="/book/">Book a class</a>
       </div>
       <div class="price-card">
-        <span class="price-card__name">Bronze</span>
+        <span class="price-card__name"><span aria-hidden="true">🥉</span> Bronze</span>
         <span><span class="price-card__price">£25</span> <span class="price-card__per">every 4 weeks</span></span>
-        <p class="muted">Ideal for dancers who regularly attend their local classes.</p>
+        <p class="muted">Perfect if you have a favourite local class and want to come as often as you like.</p>
         <ul class="checklist">
-          <li>Unlimited Beginners classes within one city</li>
-          <li>Automatic entry to the Super 12 list for our end-of-year competition*</li>
+          <li>Dance as much as you want, with unlimited classes at your chosen location</li>
+          <li class="checklist__option"><label><input type="checkbox" data-super12><span>Want to perform? Ask to be considered for our Super 12 team*</span></label></li>
         </ul>
         <a class="btn btn--yellow-outline" href="/join/?tier=bronze">Choose Bronze</a>
       </div>
       <div class="price-card">
-        <span class="price-card__name">Silver</span>
+        <span class="price-card__name"><span aria-hidden="true">🥈</span> Silver</span>
         <span><span class="price-card__price">£35</span> <span class="price-card__per">every 4 weeks</span></span>
-        <p class="muted">More flexibility to train with us wherever our classes take place.</p>
         <ul class="checklist">
-          <li>Unlimited Beginners classes across all locations</li>
-          <li>Automatic entry to the Super 12 list for our end-of-year competition*</li>
-          <li>One ticket reserved in your name for our end-of-year party*</li>
+          <li>Never miss out, with unlimited classes at all our locations</li>
+          <li class="checklist__option"><label><input type="checkbox" data-super12><span>Want to perform? Ask to be considered for our Super 12 team*</span></label></li>
         </ul>
         <a class="btn btn--yellow-outline" href="/join/?tier=silver">Choose Silver</a>
       </div>
       <div class="price-card price-card--gold">
         <span class="price-card__badge">Best value</span>
-        <span class="price-card__name hl">Gold</span>
+        <span class="price-card__name hl"><span aria-hidden="true">🥇</span> Gold</span>
+        <span class="price-card__tag">The full experience</span>
         <span><span class="price-card__price">£45</span> <span class="price-card__per">every 4 weeks</span></span>
-        <p class="muted">Our premium membership with added perks.</p>
+        <p class="muted">Perfect if you want to progress faster and be part of everything we do.</p>
         <ul class="checklist">
-          <li>Unlimited Beginners and advanced classes across all locations</li>
+          <li>Unlimited classes at all our locations</li>
+          <li>Take your dancing further with unlimited advanced classes at all our locations</li>
+          <li class="checklist__option"><label><input type="checkbox" data-super12><span>Want to perform? Ask to be considered for our Super 12 team*</span></label></li>
+          <li>Celebrate with us: your End of Year Party VIP ticket is included†</li>
+          <li>Get access to exclusive members' merch</li>
           <li>Free personalised merchandise once per year</li>
-          <li>Access to exclusive merchandise</li>
-          <li>Automatic seat reservation for our end-of-year party*</li>
+          <li>9-month minimum membership</li>
         </ul>
         <a class="btn btn--yellow" href="/join/?tier=gold">Choose Gold</a>
       </div>
     </div>
     <div class="prose small muted" id="membership-terms">
-      <p><b>* Membership terms</b></p>
+      <p>* Super 12 is optional and open to all members. The captain makes the final selection of 12.</p>
+      <p><b>Membership terms</b></p>
       <ul>
         <li><b>Payments:</b> memberships are paid by Direct Debit every 4 weeks, which is 13 payments a year.</li>
-        <li><b>Super 12 (Bronze and Silver):</b> subject to ticket purchase. You need at least 6 months' membership to be eligible.</li>
-        <li><b>End-of-year party ticket (Silver):</b> one ticket per member, reserved in your name.</li>
-        <li><b>End-of-year party seat (Gold):</b> you need to be on Gold by June 2027, with at least 6 months' membership, to qualify for the free VIP seat. One seat only, in your name.</li>
+        <li><b>Minimum membership (Gold):</b> 9 months.</li>
+        <li><b>† End of Year Party VIP ticket (Gold):</b> you need to be on Gold by June 2027, with at least 6 months' membership, to qualify for the free VIP seat. One seat only, in your name.</li>
       </ul>
     </div>
   </div>

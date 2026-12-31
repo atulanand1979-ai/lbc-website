@@ -8,7 +8,7 @@ namespace Lbc.Core.Services;
 
 public sealed record PayAsYouGoRequest(string? VenueSlug, string? ClassId, string? Date, string? Name, string? Email, string? Phone, bool AcceptedTerms);
 
-public sealed record MembershipRequest(string? Tier, string? HomeVenueSlug, string? Name, string? Email, string? Phone, bool AcceptedTerms);
+public sealed record MembershipRequest(string? Tier, string? HomeVenueSlug, string? Name, string? Email, string? Phone, bool AcceptedTerms, bool Super12 = false);
 
 /// <summary>
 /// Pay As You Go: confirms the booking straight away (customer pays at the class).
@@ -112,6 +112,7 @@ public sealed class CheckoutService(
             Email = emailAddress,
             Tier = tier,
             HomeVenueSlug = homeVenue,
+            Super12 = r.Super12,
             MonthlyPricePence = pricing.Value.ForTier(tier),
             CreatedAt = clock.GetUtcNow(),
         };

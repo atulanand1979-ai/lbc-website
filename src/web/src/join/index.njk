@@ -23,7 +23,7 @@ scripts: ["/js/join.js"]
         <div class="options">
           <label class="option"><input type="radio" name="tier" value="bronze" required><span>Bronze: £25 every 4 weeks<small>Unlimited Beginners classes within one city</small></span></label>
           <label class="option"><input type="radio" name="tier" value="silver"><span>Silver: £35 every 4 weeks<small>Unlimited Beginners classes across all locations</small></span></label>
-          <label class="option"><input type="radio" name="tier" value="gold"><span>Gold: £45 every 4 weeks<small>Beginners &amp; advanced, all locations, plus perks</small></span></label>
+          <label class="option"><input type="radio" name="tier" value="gold"><span>Gold: £45 every 4 weeks<small>Beginners &amp; advanced, all locations, plus perks. 9-month minimum membership</small></span></label>
         </div>
       </fieldset>
 
@@ -41,6 +41,8 @@ scripts: ["/js/join.js"]
             <div class="field"><label for="j-email">Email</label><input id="j-email" name="email" type="email" autocomplete="email" required></div>
           </div>
           <div class="field" style="max-width:420px"><label for="j-phone">Mobile number</label><input id="j-phone" name="phone" type="tel" autocomplete="tel" required></div>
+          <label class="check check--terms" for="j-super12"><input id="j-super12" name="super12" type="checkbox">
+            <span>I'd like to be considered for the Super 12 team (optional). <span class="muted">The captain makes the final selection of 12.</span></span></label>
           <div data-captcha></div>
           <p class="small muted">Paid by Direct Debit every 4 weeks (13 payments a year). Next you'll set up the Direct Debit on our payment partner's secure page. To change or cancel your membership, contact us.</p>
           {{ acceptTerms(site.legal, "j-terms") }}

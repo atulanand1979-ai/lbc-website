@@ -11,7 +11,7 @@ const params = new URLSearchParams(location.search);
 const TIERS = {
   bronze: { name: "Bronze", text: "Unlimited Beginners classes within one city." },
   silver: { name: "Silver", text: "Unlimited Beginners classes across all locations." },
-  gold: { name: "Gold", text: "Unlimited Beginners and advanced classes across all locations, plus Gold perks." },
+  gold: { name: "Gold", text: "Unlimited Beginners and advanced classes across all locations, plus Gold perks. 9-month minimum membership." },
 };
 
 async function update() {
@@ -31,6 +31,7 @@ form.addEventListener("change", (e) => { if (e.target.name === "tier") update();
 
 const wanted = params.get("tier");
 if (wanted && TIERS[wanted]) form.querySelector(`input[name=tier][value=${wanted}]`).checked = true;
+if (params.get("super12")) form.elements.super12.checked = true; // ticked on the Sign Up card
 if (params.get("cancelled")) showMessage(message, "info", "Direct Debit set-up was cancelled, so no membership has been set up.");
 
 (async () => {
@@ -46,6 +47,6 @@ const captcha = mountCaptcha(form);
 handleSubmit(form, async (data) => {
   if (data.tier !== "bronze") delete data.homeVenueSlug;
   const captchaToken = (await captcha)();
-  const { redirectUrl } = await api("memberships", { method: "POST", body: { ...data, acceptedTerms: form.elements.acceptedTerms.checked, captchaToken } });
+  const { redirectUrl } = await api("memberships", { method: "POST", body: { ...data, super12: form.elements.super12.checked, acceptedTerms: form.elements.acceptedTerms.checked, captchaToken } });
   location.assign(redirectUrl);
 });

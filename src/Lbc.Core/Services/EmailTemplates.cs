@@ -76,7 +76,7 @@ public static class EmailTemplates
             $"<p>{E(user.Name)} has set up a Direct Debit and is now a {membership.Tier} member.</p>",
             [("Customer", E(user.Name)), ("Email", E(user.Email)), ("Phone", E(user.Phone)),
              ("Membership", $"{membership.Tier}, {Money.Format(membership.MonthlyPricePence)} {MembershipBilling.Label} by Direct Debit"),
-             ("Covers", scope)],
+             ("Covers", scope), ("Super 12", membership.Super12 ? "Would like to be considered for the team" : "")],
             "<p>Members don't book. They'll show on the register for the classes their membership covers. We've emailed them a welcome.</p>");
         return new(user.Email, $"Welcome to your {membership.Tier} membership", Layout(site.BusinessName, "Membership active", body + account))
         {

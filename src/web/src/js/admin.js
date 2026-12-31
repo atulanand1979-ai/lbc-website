@@ -206,7 +206,7 @@ function renderMembers() {
   document.getElementById("members-out").innerHTML = rows.length ? `<div class="table-wrap"><table class="data">
     <thead><tr><th>Member</th><th>Tier</th><th>Home</th><th>Status</th><th>Next payment</th><th></th></tr></thead><tbody>
     ${rows.map((m) => `<tr><td><b>${esc(m.name)}</b><br><span class="small muted">${esc(m.email)} · ${esc(m.phone)}</span></td>
-      <td>${esc(m.tier)}<br><span class="small muted">${money(m.monthlyPricePence)} every 4 weeks</span></td>
+      <td>${esc(m.tier)}<br><span class="small muted">${money(m.monthlyPricePence)} every 4 weeks</span>${m.super12 ? `<br><span class="small"><b>Super 12: interested</b></span>` : ""}</td>
       <td>${esc(m.homeVenueCity || "-")}</td><td><span class="status status--${esc(m.status)}">${esc(m.status)}</span></td>
       <td class="small">${m.currentPeriodEnd && m.status !== "Cancelled" ? esc(fmtDate(m.currentPeriodEnd)) : "-"}</td>
       <td><div class="btn-row">${m.tier === "Bronze" && m.status !== "Cancelled" ? `<button class="btn btn--small" data-home="${esc(m.id)}">Change home</button>` : ""}

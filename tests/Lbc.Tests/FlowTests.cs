@@ -68,6 +68,22 @@ public class FlowTests
         Assert.EndsWith("/join/?cancelled=1", r.CancelUrl);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Super_12_choice_is_saved_and_shown_to_admin(bool wantsSuper12)
+    {
+        var app = new TestApp();
+        await app.AddLeicesterTuesdayAsync();
+        await app.Checkout.StartMembershipAsync(new("gold", null, "A", "a@example.com", "07700900123", true, wantsSuper12));
+        var reference = ((RecurringPaymentRequest)app.Gateway.Requests[0]).Reference;
+        await app.Processor.HandleAsync(new PaymentEvent("evt_s12", PaymentEventType.RecurringStarted, reference, "sub_1"));
+
+        var member = Assert.Single(await app.Admin.GetMembershipsAsync(includePending: false));
+        Assert.Equal(wantsSuper12, member.Super12);
+        Assert.Equal(wantsSuper12, Assert.Single(app.Email.Sent).AdminCopyHtml!.Contains("Super 12"));
+    }
+
     [Fact]
     public async Task Duplicate_webhook_is_ignored()
     {
