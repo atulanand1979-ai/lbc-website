@@ -68,7 +68,7 @@ public static class EmailTemplates
             ? Button($"{site.BaseUrl}/account/", "View my membership")
             : $"<p>Create your account to view your membership any time:</p>{Button(setPasswordUrl, "Create my account")}<p style=\"font-size:13px;color:#454545\">This link expires in 7 days.</p>";
         var body = $"""
-            <p>Hi {E(user.Name)}, welcome to the LBC family!</p>
+            <p>Hi {E(user.Name)}, welcome to the Bhangra Classes family!</p>
             <p><b>{membership.Tier} membership</b>: {Money.Format(membership.MonthlyPricePence)} {MembershipBilling.Label}.<br>{scope}</p>
             <p>No need to book. Just turn up and give your name to the teacher.</p>
             """;
@@ -121,7 +121,7 @@ public static class EmailTemplates
     /// <summary>
     /// Password reset / account set-up link. Worded to say who it's from and why, with the link also written out:
     /// the shorter "Reset your password" version was silently dropped on the way to Gmail when sent through
-    /// the client's HostGator mailbox (tested 2026-12-24), while this wording arrived.
+    /// the client's HostGator mailbox (tested 2026-12-24), while this wording arrived (then with the full "Leicester Bhangra Classes" name).
     /// </summary>
     public static EmailMessage SetPassword(SiteOptions site, string email, string url, bool isReset)
     {

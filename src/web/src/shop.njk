@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: Bhangra Shop
 permalink: /shop/
-description: "Official Leicester Bhangra Classes merchandise: T-shirts from £15, personalised jumpers £25 and hoodies £30."
+description: "Official Leicester Bhangra Classes merchandise: T-shirts from £15 and personalised hoodies £30."
 ---
 {#- Product photos in /img/shop: <name>-500.webp/.jpg and <name>-1000.webp, 4:5. -#}
 {% macro shopPhoto(name, alt) -%}
@@ -14,24 +14,23 @@ description: "Official Leicester Bhangra Classes merchandise: T-shirts from £15
 <section class="page-hero">
   <div class="container page-hero__inner">
     <span class="eyebrow">Bhangra shop</span>
-    <h1 class="h-page">Rep the LBC family</h1>
-    <p class="lead">Our online shop is coming soon. In the meantime, ask your teacher about merchandise at your next class.</p>
+    <h1 class="h-page">Rep the BC family</h1>
+    <p class="lead">Ask your teacher about merchandise at your next class.</p>
     <div class="btn-row"><a class="btn btn--yellow" href="/join/?tier=gold">Become a Gold member</a></div>
   </div>
 </section>
 
 <section class="section">
   <div class="container section__inner">
-    <div class="section__head"><span class="eyebrow">Official merchandise</span><h2>Coming soon</h2></div>
+    <div class="section__head"><h2>Official merchandise</h2></div>
     <div class="grid shop-grid">
       {% for p in [
         { name: "T-shirt", price: "£15", photo: "tshirt-front", alt: "Black T-shirt with a large white LBC logo and Leicester Bhangra Classes on the front" },
         { name: "Personalised T-shirt", price: "£20", note: "Tell us the name you want on the back", photo: "tshirt-back-name", alt: "Back of the black T-shirt, with a small LBC logo at the neck and NAME printed near the hem" },
-        { name: "Personalised jumper", price: "£25" },
         { name: "Personalised hoodie", price: "£30", photo: "hoodie-front", alt: "Black hoodie with a white LBC logo on the chest and sleeve" },
         { name: "Joggers", note: "Price to be confirmed", photo: "joggers-front", alt: "Black joggers with a white drawstring and a small LBC logo below the pocket" }
       ] %}
-      <div class="card">{% if p.photo %}{{ shopPhoto(p.photo, p.alt) }}{% else %}<div class="ph ph--light ph--card shop-ph">Photo coming soon</div>{% endif %}<b>{{ p.name }}</b>{% if p.price %}<span class="shop-price">{{ p.price }}</span>{% endif %}{% if p.note %}<span class="muted small">{{ p.note }}</span>{% endif %}</div>
+      <div class="card">{{ shopPhoto(p.photo, p.alt) }}<b>{{ p.name }}</b>{% if p.price %}<span class="shop-price">{{ p.price }}</span>{% endif %}{% if p.note %}<span class="muted small">{{ p.note }}</span>{% endif %}</div>
       {% endfor %}
     </div>
     <h3>A closer look</h3>

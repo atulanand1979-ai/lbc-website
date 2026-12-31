@@ -25,7 +25,7 @@ public sealed class SiteOptions
     public const string Section = "Site";
     /// <summary>Public base URL used in emails and gateway redirects, e.g. https://www.leicesterbhangraclasses.co.uk</summary>
     public string BaseUrl { get; set; } = "http://localhost:4280";
-    public string BusinessName { get; set; } = "Leicester Bhangra Classes";
+    public string BusinessName { get; set; } = "Bhangra Classes";
     /// <summary>
     /// Inbox(es) that receive enquiries and admin notifications. Several addresses may be given, comma or
     /// semicolon separated; the first is the public contact address shown to customers (<see cref="ContactEmail"/>).

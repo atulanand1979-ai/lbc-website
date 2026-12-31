@@ -98,9 +98,9 @@ public class EmailTests
         // The old "Reset your password" wording was silently dropped on the way to Gmail (2026-12-24).
         var m = EmailTemplates.SetPassword(Site, "sam@example.com", Link, isReset);
 
-        Assert.Equal("Your Leicester Bhangra Classes account", m.Subject);
+        Assert.Equal("Your Bhangra Classes account", m.Subject);
         Assert.Contains(heading, m.HtmlBody);
-        Assert.Contains("Hello from Leicester Bhangra Classes", m.HtmlBody);
+        Assert.Contains("Hello from Bhangra Classes", m.HtmlBody);
         Assert.Contains(lifetime, m.HtmlBody);
         Assert.DoesNotContain("Reset your password", m.HtmlBody);
         Assert.DoesNotContain("Someone asked", m.HtmlBody);
